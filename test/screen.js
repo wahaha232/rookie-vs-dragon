@@ -40,7 +40,7 @@ async function monkey(name, lang, go, n = 250) {
   for (let i = 0; !done; i++) {
     await turn(); await turn(); if (done) break;
     shot(lang); if (keyCatcher) { keyCatcher('KeyK'); continue; }
-    const w = topWidget(); if (w) w.key(i > n ? (i % 400 < 200 === i % 7 > 0 ? 'no' : 'ok') : pick(['ok', 'ok', 'ok', 'down', 'down', 'up', 'left', 'right', 'no']));
+    const w = topWidget(); if (w) w.key(i > n ? (i % 11 === 0 ? 'down' /* 停在不能選的項目時要能離開 */ : i % 400 < 200 === i % 7 > 0 ? 'no' : 'ok') : pick(['ok', 'ok', 'ok', 'down', 'down', 'up', 'left', 'right', 'no']));
     if (i > n + 4000) throw Error(`${name} 沒有辦法離開`);
   }
   if (err) { err.message = `${name}（${lang}）：${err.message}`; throw err; }

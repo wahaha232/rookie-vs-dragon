@@ -77,7 +77,7 @@ Let's line up every version and compare them together
 Yes. I signed this. I want to know what I signed.
 With thirty-one, anyone would miss something
 Thank you for saying so. But "anyone would" isn't an excuse. It's the problem.
-The version history is on the shared computer. Eighth floor, left side, by the aisle.
+The version history is on the shared computer. Eighth floor, right side, middle of the lower row.
 =ch2.pdpc
 The seven versions of the spec are listed in order on the shared computer.|One of them was changed by someone a little different.
 Version five. The "modified by" field is empty. Time: Sunday, 03:13 a.m.|Change: added item 87.

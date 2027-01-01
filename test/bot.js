@@ -135,7 +135,7 @@ async function playGame(opt) {
     assert(n < 1500, '主線走不完：' + currentObjective());
     if (ch !== G.ch) { ch = G.ch; }
     shopping(); await upkeep(); if (G.end) break;
-    const key = stateKey(), t = targets().find(t => (tried.get(t.o.id + key) || 0) < (t.main ? 12 : 2));
+    const key = stateKey(), t = targets().find(t => (tried.get(t.o.id + key) || 0) < (t.main ? 60 : 2)); // 亂選可能一直選「再想一下」，主線多給幾次
     if (!t) { // 卡住：把所有看得到的東西都看過一遍前，先打怪（任務需要擊敗數）
       if (G.quests.n6 === 0 && G.kills < 5) { await ride('server'); for (let i = 0; i < 5; i++) { foes = []; spawnFoe(); if (foes[0]) { await run('contact', foes[0]); await idle(); } } continue; }
       assert(false, '沒有標記可走，目標：' + currentObjective() + ' ' + JSON.stringify(G.quests));

@@ -400,7 +400,7 @@ function drawBattle(time, dt) {
   if (!B.won && B.order.length) { // 行動順序預告
     const os = B.order.filter(u => u.hp > 0), cell = Math.min(54, 400 / os.length);
     win(-68, 44, 60 + os.length * cell, 28); fitText('順序', -58, 49, 32, '#a0c8f8');
-    os.forEach((u, i) => { const x = -20 + i * cell; if (B.act === u) r(uctx, '#404888', x - 2, 49, cell - 4, 17); fitText(cut(u.name, (cell - 8) / .7), x, 49, cell - 8, u.ally ? '#90d0f8' : u.charged ? '#f8d848' : '#f89080'); });
+    os.forEach((u, i) => { const x = -20 + i * cell; if (B.act === u) r(uctx, '#404888', x - 2, 49, cell - 4, 17); fitText(cut(u.name, (cell - 8) / (CFG.lang === 'en' ? .7 : .9)), x, 49, cell - 8, u.ally ? '#90d0f8' : u.charged ? '#f8d848' : '#f89080'); });
   }
   for (const f of B.foes) if (G.scan[f.id] && f.hp > 0) { const [x, y] = foePos(f); bar(x * 1.5 - 30, y * 1.5 + 6, 60, f.hp, f.max, '#f86050'); }
   for (const f of alive(B.foes)) { const [x, y] = foePos(f); Object.keys(f.st).forEach((k, j) => fitText(cut(STATUS[k].name, 48), x * 1.5 - 30 + j * 36, y * 1.5 + 12, 34, STATUS[k].color)); }
