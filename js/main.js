@@ -44,6 +44,7 @@ function drawTitle(time) {
 
 let lastT = 0;
 function frame(ms) {
+  requestAnimationFrame(frame); // 先排下一格：就算這一格出錯，遊戲也不會整個停住
   const time = ms / 1000, dt = Math.min(.05, time - lastT);
   lastT = time;
   pollPad(); audioTick(); held.ff = (held.ff || 0) + dt;
@@ -68,7 +69,6 @@ function frame(ms) {
   FX.flash = Math.max(0, (FX.flash || 0) - dt * 3);
   if (FX.flash > 0) { scr.fillStyle = `rgba(255,255,255,${FX.flash * .8})`; scr.fillRect(0, 0, 1280, 720); }
   if (FX.fade > 0) { scr.fillStyle = `rgba(0,0,0,${FX.fade})`; scr.fillRect(0, 0, 1280, 720); }
-  requestAnimationFrame(frame);
 }
 
 function onKey(k) {

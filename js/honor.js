@@ -2,7 +2,7 @@
 function toast(t) { sfx('toast'); toasts.push({ t: 0, small: t }); }
 function drawToasts(dt) { // 只畫不擋操作，一次顯示一則
   const a = toasts[0];
-  if (!a || mode === 'title') return;
+  if (!a || mode === 'title' || mode === 'world' && UI.length) return; // 開著選單、解謎或對話時先等，不擋畫面
   a.t += dt;
   const life = a.small ? 1.6 : 4.2, k = Math.min(1, a.t * 5, (life - a.t) * 5), w = a.small ? textW(a.small) + 28 : 300;
   if (a.t >= life) { toasts.shift(); return; }
@@ -27,8 +27,8 @@ async function honorMenu() {
   for (let i = 0; i >= 0;) {
     const off = panel(() => {
       win(140, 8, 332, 110);
-      text('榮譽等級', 156, 20, '#a0c8f8'); text(RANKS[rankOf()].name, 240, 20, '#f8d848');
-      text('目前稱號', 156, 42, '#a0c8f8'); text(G.title ? TITLES[G.title].name : '（無）', 240, 42);
+      text('榮譽等級', 156, 20, '#a0c8f8'); fitText(RANKS[rankOf()].name, 240, 20, 88, '#f8d848');
+      text('目前稱號', 156, 42, '#a0c8f8'); text(G.title ? TITLES[G.title].name : '（無）', 268, 42);
       text(`成就 ${got()}/${total}（${Math.floor(got() / total * 100)}%）`, 156, 64); bar(156, 88, 300, got(), total, '#f8d848');
       RANKS.forEach((_, k) => medal(330 + k * 27, 14, 4, k <= rankOf()));
     });

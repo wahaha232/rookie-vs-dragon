@@ -11,19 +11,24 @@ wait = async () => {}; fade = async v => { FX.fade = FX.target = v; };
 title = async () => {}; enterGame = async () => {}; exportSave = async () => {}; importSave = async () => {}; applyScale = () => {};
 document.hasFocus = () => true; document.getElementById = () => ({ style: {}, requestFullscreen: async () => {} });
 const seen = new Map(), note = (why, s) => { const k = `[${CFG.lang}] ${why}：${s}`; if (!seen.has(k)) seen.set(k, where); };
-let wins = [], where = '', shots = 0;
-win = (x, y, w, h) => { wins.push([x, y, w, h]); if (x < -UX || y < 0 || x + w > UW - UX || y + h > UH) note('視窗超出畫面', [x, y, w, h].join()); };
+let wins = [], texts = [], where = '', shots = 0;
+win = (x, y, w, h) => { wins.push([x, y, w, h]); texts = texts.filter(t => t[0] >= x + w || t[0] + t[2] <= x || t[1] >= y + h || t[1] + 14 <= y); /* 被新視窗蓋住的不算 */ if (x < -UX || y < 0 || x + w > UW - UX || y + h > UH) note('視窗超出畫面', [x, y, w, h].join()); };
 const textAt = (s, x, y, size) => {
   s = tr(String(s)); if (CFG.lang === 'en' && CJK.test(s.replaceAll('　', '')) && !/中文|語言/.test(s)) note('沒有翻譯', s);
   if (/undefined|NaN|\[object/.test(s)) note('內容有誤', s);
   const w = [...s].reduce((n, c) => n + glyph(c, 0, size).w, 0), box = wins.findLast(b => x >= b[0] && x < b[0] + b[2] && y >= b[1] - 4 && y < b[1] + b[3]);
   if (x < -UX || x + w > UW - UX || y + size > UH + 2) note('文字超出畫面', s); else if (box && !(B && B.pops.some(p => tr(p.txt) === s)) /* 飄浮的傷害數字本來就疊在視窗上 */ && (x + w > box[0] + box[2] - 1 || y + size > box[1] + box[3] + 2)) note(`文字超出視窗 ${Math.round(x + w - box[0] - box[2])}px`, s);
 };
-text = (s, x, y, color, size = 16) => textAt(s, x, y, size);
-fitText = (s, x, y, max) => { const w = textW(s); if (max < w * .5) note(`壓得太窄 ${Math.round(max / w * 100)}%`, tr(String(s))); textAt(w > max ? '' : s, x, y, 16); if (w > max && CFG.lang === 'en' && CJK.test(tr(String(s)))) note('沒有翻譯', tr(String(s))); };
+const apart = (s, x, y, w) => { // 同一畫面上的字不可以疊在一起
+  s = tr(String(s)).trim(); if (!s || B && B.pops.some(p => tr(p.txt) === s)) return;
+  const hit = texts.find(t => x < t[0] + t[2] - 1 && t[0] < x + w - 1 && Math.abs(t[1] - y) < 12);
+  if (hit && hit[3] !== s) note('文字重疊', `${hit[3]}／${s}`); texts.push([x, y, w, s]);
+};
+text = (s, x, y, color, size = 16) => { textAt(s, x, y, size); if (size === 16) apart(s, x, y, textW(s)); };
+fitText = (s, x, y, max) => { const w = textW(s); apart(s, x, y, Math.min(w, max)); if (max < w * .5) note(`壓得太窄 ${Math.round(max / w * 100)}%`, tr(String(s))); textAt(w > max ? '' : s, x, y, 16); if (w > max && CFG.lang === 'en' && CJK.test(tr(String(s)))) note('沒有翻譯', tr(String(s))); };
 function shot(lang) {
   if (CFG.lang !== lang) { CFG.lang = lang; trCache.clear(); }
-  shots++; wins = [];
+  shots++; wins = []; texts = [];
   if (mode === 'battle') drawBattle(shots / 9, .05); else if (mode === 'world') { drawWorld(shots / 9); drawHud(); }
   for (const w of [...UI]) w.draw(shots / 9, 9);
   drawToasts(.05);
@@ -61,6 +66,20 @@ return async function (lang, rounds = 3) {
     // 每個任務的日誌、每張地圖的 HUD、所有對話選項
     for (const id in MAPS) { rich(); const [x, y] = MAPS[id].spawn; placePlayer(id, x, y, 'down'); where = 'HUD ' + id; shot(lang); }
     for (const id in ACHIEVEMENTS) { const a = ACHIEVEMENTS[id]; rich(); where = '通知 ' + id; toasts.length = 0; toasts.push({ t: 1, head: '恭喜！獲得新成就！', name: a.name, desc: a.desc, rew: rewardText(a.reward), cat: a.cat }); shot(lang); toasts.length = 0; }
+    // 隊友閒聊：走真正的計時流程再畫出來
+    for (let i = 0; i < 80; i++) { rich(); where = '隊友閒聊'; banter = null; banterT = 0; P.t = .5; banterTick(.01); if (!banter) throw Error('隊友閒聊沒有出現'); const t = banter.t; shot(lang); banterTick(1); if (banter.t !== t) throw Error('閒聊台詞被改掉'); banterTick(9); if (banter) throw Error('閒聊沒有消失'); }
+    // 購買畫面的視窗不可以互相遮住；開著選單時通知要等一下
+    for (const s in SHOPS) {
+      rich(); where = '購買 ' + s; let end = false; buyMenu(s).then(() => { end = true; }); toasts.length = 0; toast('已自動存檔');
+      for (let i = 0; i < SHOPS[s].stock.length; i++) {
+        await turn(); shot(lang);
+        wins.forEach((a, j) => wins.slice(j + 1).forEach(b => { if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) note('視窗互相遮住', `${a}／${b}`); }));
+        topWidget().key('down');
+      }
+      if (toasts[0].t) note('通知擋住選單', s);
+      topWidget().key('no'); await turn(); await turn(); if (!end) throw Error('購買畫面沒有關閉'); UI.length = 0; shot(lang);
+      if (!toasts[0].t) note('通知沒有補顯示', s); toasts.length = 0;
+    }
     const opts = b => b.flatMap(s => (s.opts || []).flatMap(o => [o.t, ...opts(o.body)]));
     for (const id in SCRIPT) for (const o of opts(SCRIPT[id].body)) { where = id; if (textW(fillName(tr(o))) * .65 > 400) note('選項太長', tr(o)); }
   }

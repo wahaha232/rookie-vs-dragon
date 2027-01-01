@@ -99,22 +99,23 @@ const slotFor = id => ({ weapon: 'weapon', armor: 'armor', acc: 'acc' })[ITEMS[i
 // 商店用：每位隊友換上後的能力差異
 function compareGear(id) {
   if (!ITEMS[id].stat) return;
-  win(8, 196, 464, 22 + G.party.length * 20);
+  win(8, 104, 204, 8 + G.party.length * 37); // 放在商品清單左邊，四人也不會碰到下方說明
   G.party.forEach((m, i) => {
-    const a = stats(m), b = stats({ ...m, [slotFor(id)]: id }), y = 205 + i * 20, d = STATS.filter(k => a[k] !== b[k]);
-    text(actorName(m.id), 22, y, '#f8d848');
-    fitText(!canWear(m, id) ? '無法裝備' : d.map(k => `${STAT_NAME[k]} ${a[k]}→${b[k]}`).join('　') || '沒有變化', 126, y, 336, '#80f890');
+    const a = stats(m), b = stats({ ...m, [slotFor(id)]: id }), y = 109 + i * 37, d = STATS.filter(k => a[k] !== b[k]);
+    text(actorName(m.id), 20, y, '#f8d848');
+    fitText(!canWear(m, id) ? '無法裝備' : d.map(k => `${STAT_NAME[k]}${b[k] > a[k] ? '+' : ''}${b[k] - a[k]}`).join(' ') || '沒有變化', 20, y + 17, 182, '#80f890');
   });
 }
 function itemInfo(id, y = 262) {
   const it = ITEMS[id];
+  const who = it.who ? '限 ' + it.who.map(w => w === 'hero' ? G.name : ACTORS[w].name).join('、') : '', cost = it.price && it.stat ? `買 ${it.price}／賣 ${sellPrice(id)}` : '', room = s => s ? 424 - textW(s) : 432; // 左邊的字讓出右邊的位置
   win(8, y, 464, 90);
-  fitText(it.desc, 24, y + 10, it.who ? 320 : 432);
+  fitText(it.desc, 24, y + 10, room(who));
   if (it.stat) fitText(tr('效果：') + gearText(it, id), 24, y + 32, 432, '#80f890');
-  if (it.r !== undefined) fitText(it.from ? `稀有度：${RARITY[it.r][0]}　取得：${it.from}` : RARITY[it.r][0], 24, y + 56, it.price && it.stat ? 300 : 432, RARITY[it.r][1]);
+  if (it.r !== undefined) fitText(it.from ? `稀有度：${RARITY[it.r][0]}　取得：${it.from}` : RARITY[it.r][0], 24, y + 56, room(cost), RARITY[it.r][1]);
   else text(it.type === 'key' ? '任務物品，不可販售或丟棄。' : it.type === 'mat' ? `回收價 ${it.sell} SP` : { battle: '只能在戰鬥中使用。', field: '只能在平時使用。' }[it.only] || '平時與戰鬥中都可以使用。', 24, y + 56, '#a0a0c8');
-  if (it.who) textR('限 ' + it.who.map(w => w === 'hero' ? G.name : ACTORS[w].name).join('、'), 456, y + 10, '#f8b070');
-  if (it.price && it.stat) textR(`買 ${it.price}／賣 ${sellPrice(id)}`, 456, y + 56, '#a0a0c8');
+  if (who) textR(who, 456, y + 10, '#f8b070');
+  if (cost) textR(cost, 456, y + 56, '#a0a0c8');
 }
 
 async function itemMenu() {

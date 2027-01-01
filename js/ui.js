@@ -46,8 +46,8 @@ function list({ x, y, w, rows = 8, items, idx = 0, cancel = true, title, onMove 
           if (rw) fitText(it.r, x + w - 14 - rw, yy + j * 22, rw, col);
           if (top + j === i) text('►', x + 10 + (Math.sin(time * 8) > 0 ? 1 : 0), yy + j * 22, '#f8d848');
         }
-        if (top > 0) text('▲', x + w - 22, y + 2, '#f8d848');
-        if (top + n < items.length) text('▼', x + w - 22, y + h - 20, '#f8d848');
+        if (top > 0) text('▲', x + w - 12, y + 2, '#f8d848');
+        if (top + n < items.length) text('▼', x + w - 12, y + h - 20, '#f8d848');
       },
     });
     onMove && onMove(i);

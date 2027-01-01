@@ -389,8 +389,9 @@ function drawBattle(time, dt) {
   win(408, top, 142, n * rh + 8);
   B.party.forEach((u, i) => {
     const s = stats(u.m), y = top + 7 + i * rh, low = u.hp < s.hp * .3;
-    fitText(u.name, 420, y - 1, 66, u.hp <= 0 ? '#f86050' : low ? '#f8d848' : '#fff');
-    Object.keys(u.st).forEach((k, j) => text(tr(STATUS[k].name)[0], 490 + j * 17, y - 1, STATUS[k].color));
+    const sts = Object.keys(u.st).slice(0, 3), sx = (rh > 40 ? 540 : 512) - sts.length * 17, room = Math.min(90, sx - 424); // 狀態最多三個，名字讓位
+    fitText(cut(u.name, room / .6), 420, y - 1, room, u.hp <= 0 ? '#f86050' : low ? '#f8d848' : '#fff');
+    sts.forEach((k, j) => text(tr(STATUS[k].name)[0], sx + j * 17, y - 1, STATUS[k].color));
     if (rh > 40) {
       textR(u.hp, 540, y + 12, '#fff'); bar(420, y + 20, 84, u.hp, s.hp, low ? '#f85040' : '#50d860');
       textR(u.m.mp, 540, y + 27, '#a0c8f8'); bar(420, y + 34, 84, u.m.mp, s.mp, '#4890f8');

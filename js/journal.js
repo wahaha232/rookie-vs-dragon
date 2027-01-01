@@ -186,7 +186,7 @@ async function resumeScreen() {
     uctx.fillStyle = '#080818'; uctx.fillRect(-UX, 0, UW, UH); win(20, 12, 440, 336);
     textC('員工冒險履歷', 240, 20, '#f8d848', 32); uctx.drawImage(person(G.outfit, 'down'), 40, 58, 64, 96);
     text(G.name, 124, 62, '#f8d848'); text(`Lv ${member('hero').lv}　${stageOf(member('hero').lv)}`, 124, 84); text(G.title ? `「${TITLES[G.title].name}」` : '初級研發工程師', 124, 106, '#a0c8f8'); text(`結局 ${e}　${ENDINGS[e].title}`, 124, 128, '#f8a080');
-    rows.forEach(([t, v], i) => { const x = 40 + (i % 2) * 206, y = 168 + (i >> 1) * 24; text(t, x, y, '#a0c8f8'); textR(v, x + 190, y); });
+    rows.forEach(([t, v], i) => { const x = 40 + (i % 2) * 206, y = 168 + (i >> 1) * 24; fitText(t, x, y, 182 - textW(v), '#a0c8f8'); textR(v, x + 190, y); });
     const c = Object.values(G.choices).slice(-2); c.forEach(([, a], i) => fitText('「' + fillName(tr(a)) + '」', 40, 292 + i * 20, 400, '#a0a0c8'));
   });
   await fade(0); await waitKey(() => {}, closeKey); await fade(1); off(); await fade(0);
@@ -212,11 +212,11 @@ async function newGamePlus(name, diff) {
 // ── 隊友閒聊：走動一陣子後出現，不擋操作
 let banter = null, banterT = 20;
 function banterTick(dt) {
-  if (banter && (banter.t += dt) > 4.5) banter = null;
+  if (banter && (banter.age += dt) > 4.5) banter = null;
   if (P.t >= 1 || banter || (banterT -= dt) > 0) return; // 只在走動時倒數
   banterT = rnd(25, 45);
   const has = id => G.party.some(m => m.id === id), ok = BANTER.filter(b => has(b.who) && (!b.with || has(b.with)) && cond(b.when));
-  if (ok.length) banter = { ...pick(ok), t: 0 };
+  if (ok.length) banter = { ...pick(ok), age: 0 };
 }
 function drawBanter() {
   if (!banter) return;
