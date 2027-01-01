@@ -8,11 +8,12 @@ function drawToasts(dt) { // 只畫不擋操作，一次顯示一則
   if (a.t >= life) { toasts.shift(); return; }
   const x = 480 - (w + 8) * k;
   if (a.small) { win(x, 44, w, 28); text(a.small, x + 14, 48, '#80f890'); return; }
-  win(x, 44, w, a.rew ? 92 : 70);
+  const desc = wrap(a.desc, 228), rew = a.rew ? wrap('獎勵：' + a.rew, 264) : [], ry = 90 + desc.length * 18; // 長文字換行，框跟著長高；寬度留一格給行尾標點
+  win(x, 44, w, 52 + desc.length * 18 + (rew.length && 4 + rew.length * 18));
   medal(x + 12, 54, a.cat, true);
   fitText(a.head, x + 52, 50, 236, '#f8d848'); fitText(a.name, x + 52, 70, 236);
-  if (a.rew) text(cut('獎勵：' + a.rew, 272, '…'), x + 14, 108, '#80f890');
-  text(cut(a.desc, 236, '…'), x + 52, 88, '#a0a0c8');
+  desc.forEach((l, i) => text(l, x + 52, 88 + i * 18, '#a0a0c8'));
+  rew.forEach((l, i) => text(l, x + 14, ry + i * 18, '#80f890'));
 }
 // 像素獎章，顏色代表分類
 function medal(x, y, cat, got) {

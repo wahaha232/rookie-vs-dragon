@@ -16,6 +16,7 @@ win = (x, y, w, h) => { wins.push([x, y, w, h]); texts = texts.filter(t => t[0] 
 const textAt = (s, x, y, size) => {
   s = tr(String(s)); if (CFG.lang === 'en' && CJK.test(s.replaceAll('　', '')) && !/中文|語言/.test(s)) note('沒有翻譯', s);
   if (/undefined|NaN|\[object/.test(s)) note('內容有誤', s);
+  if (where.startsWith('通知 ') && s.endsWith('…')) note('成就通知被截斷', s);
   const w = [...s].reduce((n, c) => n + glyph(c, 0, size).w, 0), box = wins.findLast(b => x >= b[0] && x < b[0] + b[2] && y >= b[1] - 4 && y < b[1] + b[3]);
   if (x < -UX || x + w > UW - UX || y + size > UH + 2) note('文字超出畫面', s); else if (box && !(B && B.pops.some(p => tr(p.txt) === s)) /* 飄浮的傷害數字本來就疊在視窗上 */ && (x + w > box[0] + box[2] - 1 || y + size > box[1] + box[3] + 2)) note(`文字超出視窗 ${Math.round(x + w - box[0] - box[2])}px`, s);
 };

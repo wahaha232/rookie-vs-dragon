@@ -77,12 +77,13 @@ async function talk(on) {
 const playNode = id => { if (!SCRIPT[id]) throw Error('對話不存在：' + id); return playBody(SCRIPT[id].body, id); };
 
 const speakerName = w => w === 'me' || w === 'me*' ? '{名}' : w === '-' ? '' : w in NPCS ? NPCS[w].name : SPEAKERS[w];
+const thought = s => /^[（(][^]*[）)]$/.test(s) ? s : `（${s}）`; // 劇本已自己寫括號的就不再加一層
 async function playBody(body, node) { // 回傳 false 表示這段到此為止
   for (const st of body) {
     if (st.cmd) { if (await CMD[st.cmd](...st.args) === false) return false; }
     else if (st.goto) { await (st.goto[0] === '@' ? talk(st.goto.slice(1)) : playNode(st.goto)); return false; } // @對象：依條件挑一段
     else {
-      const i = await say(speakerName(st.who), st.who === 'me*' ? `（${tr(st.t)}）` : st.t, st.opts && st.opts.map(o => o.t));
+      const i = await say(speakerName(st.who), st.who === 'me*' ? thought(tr(st.t)) : st.t, st.opts && st.opts.map(o => o.t));
       if (!st.opts) continue;
       const o = st.opts[i];
       effect(o.eff);
