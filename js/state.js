@@ -96,12 +96,12 @@ function fixSave(raw) {
   return out;
 }
 const storageOk = () => { try { localStorage.setItem('rookie_dragon_test', '1'); localStorage.removeItem('rookie_dragon_test'); return true; } catch (e) { return false; } };
-const SAVE_TAG = 'rookie-vs-dragon';
+const SAVE_TAG = 'rookie-vs-dragon'; // 改名前的代號，不可更改，否則舊存檔讀不到
 const exportText = () => JSON.stringify({ game: SAVE_TAG, v: SAVE_VERSION, save: G, clear: clears() });
 // 回傳 { save, clear } 或錯誤訊息
 function parseImport(txt) {
   let d; try { d = JSON.parse(txt); } catch (e) { return '這不是正確的 JSON 檔案。'; }
-  if (!d || d.game !== SAVE_TAG) return '這不是《菜鳥鬥惡龍》的存檔。';
+  if (!d || d.game !== SAVE_TAG) return '這不是《職場勇者傳》的存檔。';
   if (d.v > SAVE_VERSION) return '這份存檔來自較新的遊戲版本，請先更新遊戲。';
   const save = fixSave(d.save); return save ? { save, clear: d.clear } : '存檔內容已經損壞，無法匯入。';
 }

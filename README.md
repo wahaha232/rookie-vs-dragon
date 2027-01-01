@@ -1,4 +1,4 @@
-# 菜鳥鬥惡龍 Rookie vs. Evil Dragon
+# 職場勇者傳 Office Hero Saga
 
 單機 16-bit 像素風職場 RPG。你是科技公司的新人，要在試用期裡找出「惡龍」的真面目。
 七個章節、四種結局、回合戰鬥、支線任務、解謎與成就，介面與劇情有繁體中文和英文。
@@ -110,7 +110,7 @@ node tools/build.js
 ```
 
 - `dist/`：靜態網站，使用相對路徑，可以放在任何子路徑
-- `rookie-vs-dragon-web.zip`：itch.io 用，上傳時勾選「This file will be played in the browser」，嵌入尺寸設 1280×720 或 960×540，並開啟全螢幕按鈕
+- `office-hero-saga-web.zip`：itch.io 用，上傳時勾選「This file will be played in the browser」，嵌入尺寸設 1280×720 或 960×540，並開啟全螢幕按鈕
 
 推送後 GitHub Actions 會自動測試、建置與資安檢查，建置結果可以在該次執行的 Artifacts 下載。
 部署到 GitHub Pages 要手動執行「測試與建置」並勾選 `publish`，而且資安檢查必須通過；第一次要先到儲存庫設定把 Pages 的來源改為 GitHub Actions。
@@ -118,3 +118,11 @@ node tools/build.js
 ## 字型
 
 文字使用 Windows 內建的細明體（MingLiU），字型檔沒有放進專案。其他系統會改用該系統的等寬字型，版面可能有落差。
+
+## 授權
+
+Copyright © 2027 wahaha232。保留所有權利。
+
+歡迎觀看原始碼和遊玩。未經同意，請勿改作、散布或作商業使用，範圍包含程式、劇情、角色、圖像與音樂。
+
+*All rights reserved. You are welcome to read the source and play the game. Please do not modify, redistribute, or use any part of it commercially without permission.*

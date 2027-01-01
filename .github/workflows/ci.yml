@@ -28,7 +28,7 @@ jobs:
       - run: node tools/build.js
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: rookie-vs-dragon-web
+          name: office-hero-saga-web
           path: dist
       - if: inputs.publish
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

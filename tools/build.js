@@ -1,4 +1,4 @@
-// node tools/build.js → dist/（靜態網站）與 rookie-vs-dragon-web.zip（itch.io 用，根目錄就是 index.html）。零套件
+// node tools/build.js → dist/（靜態網站）與 office-hero-saga-web.zip（itch.io 用，根目錄就是 index.html）。零套件
 const fs = require('fs'), path = require('path'), zlib = require('zlib'), vm = require('vm');
 const root = path.join(__dirname, '..'), dist = path.join(root, 'dist');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), files = [...html.matchAll(/^  '([\w./]+\.js)',$/gm)].map(m => m[1]);
@@ -24,5 +24,5 @@ const zip = entries => { // 最小 ZIP：deflate，檔名 ASCII
   const d = Buffer.concat(dir), e = Buffer.alloc(18); e.writeUInt16LE(entries.length, 4); e.writeUInt16LE(entries.length, 6); e.writeUInt32LE(d.length, 8); e.writeUInt32LE(at, 12);
   return Buffer.concat([...body, d, Buffer.from('PK\x05\x06'), e]);
 };
-const z = zip(Object.entries(out)); fs.writeFileSync(path.join(root, 'rookie-vs-dragon-web.zip'), z);
+const z = zip(Object.entries(out)); fs.writeFileSync(path.join(root, 'office-hero-saga-web.zip'), z);
 console.log(`dist：${Object.keys(out).length} 個檔案　ZIP：${Math.round(z.length / 1024)} KB`);

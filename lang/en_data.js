@@ -89,7 +89,7 @@ langData(CHAPTERS, [
   'War of the Departments|Six weeks of work in two. For the first time, you decided who does what, what to cut, and whom to tell no.',
   "The Veteran's Secret|The failure ten years ago was not technical. The launch was moved up, the report was rejected, the rollback was deleted, and one person carried all the blame.",
   'Company in Crisis|At quarter-end, DRAGON made every decision for everyone at once. You had nineteen hours and too few people to save the company.',
-  'Rookie vs. Dragon|To remove the rule, someone has to face 3,006 decisions that were never made. The last choice belongs to the person you became along the way.',
+  'Office Hero Saga|To remove the rule, someone has to face 3,006 decisions that were never made. The last choice belongs to the person you became along the way.',
 ]);
 langData(ENDINGS, { A: 'The True Hero|Teamwork is your strongest leaning, and at least 3 people trust you at 3 or more', B: 'The Tech Savior|Going it alone is your strongest leaning; or teamwork is, but trust is too low', C: 'The Next Stop|Protecting yourself is your strongest leaning, above teamwork', D: 'The New Dragon|Seeking power is your strongest leaning, above teamwork' });
 langData(BARKS, {
@@ -176,7 +176,7 @@ langData(QUESTS, {
   ch6_2: "A Meeting Without Blame|Everyone is looking for whose fault it is.|Attend the emergency meeting on 14F|Decide with the CTO which two systems to save first|Affects trust with several people",
   ch6_3: 'Nineteen Hours|Save the company with the few people you have.|Go to the B1 core and repair the systems',
   ch7_1: '3,006 Things|Remove the rule, and someone must face fourteen years of decisions never made.|See the CTO on 18F|See the general manager on 17F',
-  ch7_2: 'Rookie vs. Dragon|Day ninety.|Enter the core and face DRAGON|Decides the ending',
+  ch7_2: 'Office Hero Saga|Day ninety.|Enter the core and face DRAGON|Decides the ending',
   n1: 'The Missing Lunch Break|Every day from twelve to one, a meeting nobody called fills the calendar.|Use the computer at your desk to find out who created the meeting|Tell Kai the result|Affects trust with Kai and the ending',
   n2: 'The Endless Meeting|A weekly meeting running since March. No one remembers the topic.|Go to 14F and find out what the meeting was meant to decide|Make the meeting actually end|Affects trust with the team lead and Marketing',
   n3: 'The Missing Emails|Meiling sent her transfer request three times. Marketing says it never arrived.|Check with Vivian Song in Marketing|Ask Old Chen to check the mail logs|Tell Meiling|Meiling\'s future',

@@ -255,7 +255,7 @@ async function slotList(title, auto) {
 // 備份：匯出目前進度成 JSON 檔、從檔案匯入到指定欄位
 async function exportSave() {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([exportText()], { type: 'application/json' }));
-  a.download = `rookie-vs-dragon-ch${G.ch}-day${G.day}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  a.download = `office-hero-saga-ch${G.ch}-day${G.day}.json`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   await tell('已匯出存檔檔案，請到瀏覽器的下載資料夾確認。\n清除瀏覽器資料或換電腦時，可以用它還原進度。');
 }
 const pickFile = () => new Promise(res => { const el = document.createElement('input'); el.type = 'file'; el.accept = '.json,application/json'; el.onchange = () => res(el.files[0]); el.oncancel = () => res(null); el.click(); });

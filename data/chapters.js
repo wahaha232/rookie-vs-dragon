@@ -7,7 +7,7 @@ const CHAPTERS = [
   { no: 4, title: '跨部門戰爭', days: [31, 45], quests: ['ch4_1', 'ch4_2', 'ch4_3'], boss: 'reaper', summary: '兩週要做完六週的工作。主角第一次負責分配人力，決定誰做什麼、砍掉什麼、跟誰說不。' },
   { no: 5, title: '老鳥的秘密', days: [46, 60], quests: ['ch5_1', 'ch5_2', 'ch5_3'], boss: 'blame', summary: '十年前的重構失敗不是技術問題。上線被提前、報告被退回、回滾程式被刪，最後由一個人背下全部責任。' },
   { no: 6, title: '公司危機', days: [61, 80], quests: ['ch6_1', 'ch6_2', 'ch6_3'], boss: 'alarm', summary: '季末結算，DRAGON 一次替所有人做完了決定。十九個小時內，必須在有限的人力裡把公司救回來。' },
-  { no: 7, title: '菜鳥鬥惡龍', days: [81, 90], quests: ['ch7_1', 'ch7_2'], boss: 'dragon', summary: '要拿掉那條規則，就得有人重新面對三千零六件沒有做的決定。最後的選擇，由一路走來的你決定。' },
+  { no: 7, title: '職場勇者傳', days: [81, 90], quests: ['ch7_1', 'ch7_2'], boss: 'dragon', summary: '要拿掉那條規則，就得有人重新面對三千零六件沒有做的決定。最後的選擇，由一路走來的你決定。' },
 ];
 
 // 依一路上的選擇決定結局。傾向 lean：team 團隊、solo 獨自承擔、self 守住自己、power 追求權力

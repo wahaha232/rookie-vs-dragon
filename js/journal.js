@@ -147,7 +147,7 @@ async function settingsMenu() {
   const help = {}, off = helpPanel(help), cyc = (k, n, f) => () => { CFG[k] = (CFG[k] + 1) % n; f && f(); }, lv = ['慢', '普通', '快', '立即'];
   for (let i = 0; i >= 0;) {
     const rows = [
-      ['語言 Language', CFG.lang === 'zh' ? '中文' : 'English', () => { CFG.lang = CFG.lang === 'zh' ? 'en' : 'zh'; document.title = tr('菜鳥鬥惡龍'); }, '中文／English'],
+      ['語言 Language', CFG.lang === 'zh' ? '中文' : 'English', () => { CFG.lang = CFG.lang === 'zh' ? 'en' : 'zh'; document.title = tr('職場勇者傳'); }, '中文／English'],
       ['音樂音量', CFG.bgm, cyc('bgm', 11, applyVolume), '0～10，按確定增加'], ['音效音量', CFG.sfx, cyc('sfx', 11, applyVolume), '0～10，按確定增加'],
       ['對話速度', lv[CFG.text], cyc('text', 4), '文字出現的速度'], ['戰鬥動畫', lv[CFG.anim], cyc('anim', 3), '攻擊與技能特效的速度'], ['戰鬥訊息', lv[CFG.msg], cyc('msg', 3), '戰鬥訊息停留的時間'],
       ...(G ? [['難度', DIFF[G.diff][0], () => { G.diff = (G.diff + 1) % 3; }, DIFF[G.diff][1]]] : []),
