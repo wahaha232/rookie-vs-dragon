@@ -6,7 +6,7 @@ const ctx = (w, h) => new Proxy({ canvas: { width: w, height: h } }, {
   set: (o, k, v) => { o[k] = v; return true; },
 });
 mkCtx = ctx; wctx = ctx(W, H); uctx = ctx(UW, UH); scr = ctx(1280, 720);
-glyph = (ch, c, size) => ({ c: {}, w: ch.charCodeAt(0) < 0x2000 ? size / 2 : size }); // 細明體：英數半形、其他全形
+glyph = (ch, c, size) => ({ c: {}, w: (fontAt.has(ch) ? FONT[fontAt.get(ch)[0]][0] : 16) * size / 16 }); // 實際字型的寬度
 wait = async () => {}; fade = async v => { FX.fade = FX.target = v; };
 title = async () => {}; enterGame = async () => {}; exportSave = async () => {}; importSave = async () => {}; applyScale = () => {};
 document.hasFocus = () => true; document.getElementById = () => ({ style: {}, requestFullscreen: async () => {} });

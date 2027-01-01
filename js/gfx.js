@@ -17,21 +17,27 @@ function initGfx() {
   uctx = mkCtx(UW, UH); uctx.translate(UX, 0);
 }
 
-// 把系統字型去掉反鋸齒，變成點陣字
-const glyphs = new Map();
+// 點陣字：16 像素的 GNU Unifont（data/font.js），size 只能是 16 的倍數，放大才會清晰
+const glyphs = new Map(), fontAt = new Map(FONT.flatMap((f, n) => [...f[1]].map((ch, i) => [ch, [n, i]]))), fontBits = [];
 function glyph(ch, color, size) {
   const key = ch + color + size;
   let g = glyphs.get(key);
   if (g) return g;
-  const c = mkCtx(size + 6, size + 6);
-  c.font = `${size >= 24 ? 'bold ' : ''}${size}px MingLiU, "Microsoft JhengHei", monospace`;
-  c.textBaseline = 'middle';
+  const c = mkCtx(size + 6, size + 6), at = fontAt.get(ch), k = size / 16;
   c.fillStyle = color;
-  c.fillText(ch, 1, size / 2 + 2);
-  const im = c.getImageData(0, 0, size + 6, size + 6);
-  for (let i = 3; i < im.data.length; i += 4) im.data[i] = im.data[i] > 95 ? 255 : 0;
-  c.putImageData(im, 0, 0);
-  g = { c: c.canvas, w: Math.round(c.measureText(ch).width) };
+  if (at) {
+    const [n, i] = at, w = FONT[n][0], b = fontBits[n] ||= atob(FONT[n][2]), wide = w / 8;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < w; x++) if (b.charCodeAt((i * 16 + y) * wide + (x >> 3)) >> (7 - x % 8) & 1) c.fillRect(1 + x * k, y * k + (k > 1 ? 0 : 2), k + (k > 1), k); // 放大的字加粗 1 點，才夠醒目
+    g = { c: c.canvas, w: w * k };
+  } else { // 沒收錄的字（玩家自己取的名字）改用系統字型，去掉反鋸齒
+    c.font = `${size}px MingLiU, "Microsoft JhengHei", monospace`;
+    c.textBaseline = 'middle';
+    c.fillText(ch, 1, size / 2 + 2);
+    const im = c.getImageData(0, 0, size + 6, size + 6);
+    for (let i = 3; i < im.data.length; i += 4) im.data[i] = im.data[i] > 95 ? 255 : 0;
+    c.putImageData(im, 0, 0);
+    g = { c: c.canvas, w: Math.round(c.measureText(ch).width) };
+  }
   glyphs.set(key, g);
   return g;
 }

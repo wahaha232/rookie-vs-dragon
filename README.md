@@ -7,7 +7,7 @@
 
 - 用瀏覽器就能玩：不用安裝、不用帳號、不連伺服器
 - 以 Windows 桌面的 Chrome、Edge 為主
-- 原生 JavaScript 與 Canvas，沒有使用任何套件；圖像與音樂都由程式產生
+- 原生 JavaScript 與 Canvas，沒有使用任何套件；圖像與音樂都由程式產生，字型為 GNU Unifont
 
 故事、人物與公司皆為虛構。
 
@@ -43,6 +43,7 @@
 | `lang/` | 英文翻譯 |
 | `test/` | 自動檢查與自動試玩 |
 | `tools/build.js` | 產生 `dist/` 與 itch.io 用的 ZIP |
+| `tools/font.js` | 從 Unifont 取出遊戲用到的字 |
 
 ## 寫劇情
 
@@ -117,7 +118,13 @@ node tools/build.js
 
 ## 字型
 
-文字使用 Windows 內建的細明體（MingLiU），字型檔沒有放進專案。其他系統會改用該系統的等寬字型，版面可能有落差。
+文字使用 [GNU Unifont](https://unifoundry.com/unifont/) 18.0.02 的繁體中文字形版，點陣資料在 `data/font.js`，只收錄遊戲用到的字，所以各種電腦看起來都一樣。玩家姓名若用到沒收錄的字，會改用電腦本身的字型顯示。
+
+新增劇情後，如果 `node test/run.js check` 回報「字型沒有收錄這些字」，請從 [GNU 官方網站](https://ftp.gnu.org/gnu/unifont/)下載 `unifont_t-版本.bdf.gz`，再執行：
+
+```text
+node tools/font.js unifont_t-18.0.02.bdf.gz
+```
 
 ## 授權
 
@@ -126,3 +133,7 @@ Copyright © 2027 wahaha232。保留所有權利。
 歡迎觀看原始碼和遊玩。未經同意，請勿改作、散布或作商業使用，範圍包含程式、劇情、角色、圖像與音樂。
 
 *All rights reserved. You are welcome to read the source and play the game. Please do not modify, redistribute, or use any part of it commercially without permission.*
+
+例外：`data/font.js` 裡的字型取自 GNU Unifont，採用 SIL Open Font License 1.1，不在上述限制內，全文見 `OFL-1.1.txt`。
+
+*Exception: the font data in `data/font.js` comes from GNU Unifont and is licensed under the SIL Open Font License 1.1 (see `OFL-1.1.txt`).*

@@ -152,7 +152,7 @@ async function card(lines) {
   await fade(1);
   const off = panel(() => {
     uctx.fillStyle = '#080818'; uctx.fillRect(-UX, 0, UW, UH);
-    lines.forEach((l, i) => textC(fillName(tr(l)), 240, 180 - lines.length * 16 + i * 34, i ? '#fff' : '#f8d848', i < 2 ? 24 : 16));
+    lines.forEach((l, i) => { const s = fillName(tr(l)); textC(s, 240, 180 - lines.length * 16 + i * 34, i ? '#fff' : '#f8d848', i < 2 && textW(s, 32) <= 600 ? 32 : 16); });
   });
   await fade(0);
   await new Promise(res => { const close = addUI({ draw() {}, key(k) { if (k === 'ok') { close(); res(); } } }); });

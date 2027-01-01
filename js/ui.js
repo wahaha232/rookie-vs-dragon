@@ -106,7 +106,7 @@ function togglePause() {
   if (mode === 'title') return;
   if (paused) return;
   paused = true; held.length = 0;
-  const close = addUI({ draw() { uctx.fillStyle = '#000000a0'; uctx.fillRect(-UX, 0, UW, UH); win(150, 140, 180, 70); textC('暫停中', 240, 152, '#f8d848', 24); textC('按確定繼續', 240, 184); }, key(k) { if (k === 'ok' || k === 'no') { close(); paused = false; } } });
+  const close = addUI({ draw() { uctx.fillStyle = '#000000a0'; uctx.fillRect(-UX, 0, UW, UH); win(150, 140, 180, 70); textC('暫停中', 240, 150, '#f8d848', 32); textC('按確定繼續', 240, 184); }, key(k) { if (k === 'ok' || k === 'no') { close(); paused = false; } } });
 }
 const held = [];
 function press(k) { // 鍵盤與手把共用

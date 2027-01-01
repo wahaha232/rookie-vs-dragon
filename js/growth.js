@@ -25,7 +25,7 @@ async function levelUp({ m, from, to, a, b, learned }) {
   sfx('level');
   const off = panel(() => {
     win(110, 20, 260, 222);
-    textC('LEVEL UP！', 240, 28, '#f8d848', 24);
+    textC('LEVEL UP！', 240, 28, '#f8d848', 32);
     textC(`${actorName(m.id)}　Lv ${from} → ${to}　${stageOf(to)}`, 240, 58);
     STATS.forEach((k, i) => {
       text(STAT_NAME[k], 140, 80 + i * 18, '#a0c8f8'); textR(a[k], 230, 80 + i * 18); text('→', 242, 80 + i * 18); textR(b[k], 310, 80 + i * 18, b[k] > a[k] ? '#80f890' : '#fff');

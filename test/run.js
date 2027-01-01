@@ -8,6 +8,8 @@ const src = ['js', 'script', 'data'].flatMap(d => fs.readdirSync(path.join(root,
     const run = boot('test/check.js');
     run('checkAll()'); run('flagCheck')(src);
     const bad = run('bad'); if (bad.length) { console.error(bad.join('\n')); throw Error(`靜態檢查 ${bad.length} 個問題`); }
+    const have = new Set(run('FONT').flatMap(f => [...f[1]])), lost = require('../tools/font.js')().filter(c => !have.has(c));
+    if (lost.length) throw Error('字型沒有收錄這些字，請重跑 tools/font.js：' + lost.join(' '));
     console.log('靜態檢查通過：' + run('`${Object.keys(SCRIPT).length} 段對話、${Object.keys(QUESTS).length} 個任務、${Object.keys(MAPS).length} 張地圖`'));
   }
   if (!only || only === 'unit') await boot('test/bot.js', 'test/unit.js')('units()');

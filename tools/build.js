@@ -9,6 +9,7 @@ fs.rmSync(dist, { recursive: true, force: true }); fs.mkdirSync(path.join(dist, 
 const out = {};
 packs.forEach((p, i) => { const code = p.files.map(f => fs.readFileSync(path.join(root, f), 'utf8')).join('\n;\n'); new vm.Script(code, { filename: p.d }); out[`assets/${i}-${p.d}.js`] = code; });
 out['index.html'] = html.replace(/const FILES = \[[\s\S]*?\];/, `const FILES = [\n${Object.keys(out).map(f => `  '${f}',\n`).join('')}];`);
+out['OFL-1.1.txt'] = fs.readFileSync(path.join(root, 'OFL-1.1.txt'), 'utf8'); // 字型授權全文要隨遊戲附上
 for (const f in out) fs.writeFileSync(path.join(dist, f), out[f]);
 
 const zip = entries => { // 最小 ZIP：deflate，檔名 ASCII

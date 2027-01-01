@@ -392,8 +392,8 @@ function drawBattle(time, dt) {
     fitText(u.name, 420, y - 1, 66, u.hp <= 0 ? '#f86050' : low ? '#f8d848' : '#fff');
     Object.keys(u.st).forEach((k, j) => text(tr(STATUS[k].name)[0], 490 + j * 17, y - 1, STATUS[k].color));
     if (rh > 40) {
-      textR(u.hp, 540, y + 14, '#fff'); bar(420, y + 20, 84, u.hp, s.hp, low ? '#f85040' : '#50d860');
-      textR(u.m.mp, 540, y + 28, '#a0c8f8'); bar(420, y + 34, 84, u.m.mp, s.mp, '#4890f8');
+      textR(u.hp, 540, y + 12, '#fff'); bar(420, y + 20, 84, u.hp, s.hp, low ? '#f85040' : '#50d860');
+      textR(u.m.mp, 540, y + 27, '#a0c8f8'); bar(420, y + 34, 84, u.m.mp, s.mp, '#4890f8');
     } else { bar(420, y + 17, 58, u.hp, s.hp, low ? '#f85040' : '#50d860'); bar(482, y + 17, 58, u.m.mp, s.mp, '#4890f8'); textR(u.hp, 540, y - 1); }
   });
   if (!B.won && B.order.length) { // 行動順序預告
@@ -408,7 +408,7 @@ function drawBattle(time, dt) {
   for (const p of B.pops) {
     p.t += dt;
     const [x, y] = p.u.ally ? allyPos(p.u).map((v, i) => v + (i ? 6 : 16)) : foePos(p.u).map((v, i) => i ? v - 44 : v);
-    textC(p.txt, x * 1.5, y * 1.5 - Math.sin(Math.min(1, p.t * 2) * Math.PI / 2) * 24, p.color, 24);
+    textC(p.txt, x * 1.5, y * 1.5 - Math.sin(Math.min(1, p.t * 2) * Math.PI / 2) * 24, p.color, 32);
   }
   B.pops = B.pops.filter(p => p.t < .9);
 }

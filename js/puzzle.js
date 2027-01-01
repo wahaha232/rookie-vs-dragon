@@ -15,7 +15,7 @@ const PUZZLE = {
     while (log.length < p.tries) {
       const k = await waitKey(() => {
         puzzleFrame(p, p.tries - log.length);
-        d.forEach((v, i) => { win(48 + i * 42, 92, 38, 44); textC(v, 67 + i * 42, 100, i === at ? '#f8d848' : '#fff', 24); if (i === at) { textC('▲', 67 + i * 42, 74, '#f8d848'); textC('▼', 67 + i * 42, 138, '#f8d848'); } });
+        d.forEach((v, i) => { win(48 + i * 42, 92, 38, 44); textC(v, 67 + i * 42, 98, i === at ? '#f8d848' : '#fff', 32); if (i === at) { textC('▲', 67 + i * 42, 74, '#f8d848'); textC('▼', 67 + i * 42, 138, '#f8d848'); } });
         log.slice(-7).forEach((g, i) => text(`${g}  ${'●'.repeat(codeMarks(g, p.code)[0])}${'○'.repeat(codeMarks(g, p.code)[1])}`, 260, 84 + i * 22));
       }, k => {
         if (k === 'left' || k === 'right') at = (at + (k === 'left' ? 3 : 1)) % 4;

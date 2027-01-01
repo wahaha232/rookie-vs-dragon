@@ -37,7 +37,7 @@ function drawTitle(time) {
   }
   r(c, '#181830', 0, H - 22, W, 22); r(c, '#303058', 0, H - 22, W, 2);
   c.drawImage(person('hero', 'up'), (W / 2 | 0) - 84, H - 64, 32, 48); c.drawImage(person('qa', 'up'), (W / 2 | 0) + 52, H - 64, 32, 48);
-  const s = CFG.lang === 'zh' ? '職場勇者傳' : 'Office Hero Saga', z = CFG.lang === 'zh' ? 48 : 40, x = 240 - textW(s, z) / 2;
+  const s = CFG.lang === 'zh' ? '職場勇者傳' : 'Office Hero Saga', z = 48, x = 240 - textW(s, z) / 2;
   for (const [dx, dy, col] of [[-2, 0, '#400818'], [2, 0, '#400818'], [0, -2, '#400818'], [0, 4, '#400818'], [0, 2, '#b83018'], [0, 0, '#f8d848']]) text(s, x + dx, 22 + dy, col, z, null);
   textC(CFG.lang === 'zh' ? 'Office Hero Saga' : 'A 16-Bit Office RPG', 240, 78, '#f8f8f8');
 }

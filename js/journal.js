@@ -184,7 +184,7 @@ async function resumeScreen() {
   await fade(1);
   const off = panel(() => {
     uctx.fillStyle = '#080818'; uctx.fillRect(-UX, 0, UW, UH); win(20, 12, 440, 336);
-    textC('員工冒險履歷', 240, 22, '#f8d848', 24); uctx.drawImage(person(G.outfit, 'down'), 40, 58, 64, 96);
+    textC('員工冒險履歷', 240, 20, '#f8d848', 32); uctx.drawImage(person(G.outfit, 'down'), 40, 58, 64, 96);
     text(G.name, 124, 62, '#f8d848'); text(`Lv ${member('hero').lv}　${stageOf(member('hero').lv)}`, 124, 84); text(G.title ? `「${TITLES[G.title].name}」` : '初級研發工程師', 124, 106, '#a0c8f8'); text(`結局 ${e}　${ENDINGS[e].title}`, 124, 128, '#f8a080');
     rows.forEach(([t, v], i) => { const x = 40 + (i % 2) * 206, y = 168 + (i >> 1) * 24; text(t, x, y, '#a0c8f8'); textR(v, x + 190, y); });
     const c = Object.values(G.choices).slice(-2); c.forEach(([, a], i) => fitText('「' + fillName(tr(a)) + '」', 40, 292 + i * 20, 400, '#a0a0c8'));
