@@ -1,4 +1,4 @@
-// 音樂與音效：全部用 WebAudio 即時合成，沒有音檔。旋律為原創
+// 音樂與音效：audio/ 有音檔就播音檔，其餘（和載入失敗時）用 WebAudio 即時合成。合成的旋律為原創
 const SND = { ac: null, song: '', i: 0, next: 0, g: {} };
 // [每拍秒數, 主旋律, 低音]；音名＋八度，- 延長、. 休止
 const SONGS = {
@@ -11,13 +11,29 @@ const SONGS = {
 };
 const SFX = { move: [[880, .03]], ok: [[660, .04], [990, .05]], no: [[440, .05], [330, .06]], hit: [[180, .05, 'sawtooth'], [90, .09, 'sawtooth']], magic: [[520, .05], [780, .05], [1170, .09]], heal: [[523, .07], [659, .07], [784, .12]], chest: [[523, .07], [659, .07], [784, .07], [1047, .16]],
   level: [[523, .09], [523, .09], [523, .09], [698, .2], [880, .28]], win: [[587, .1], [587, .1], [587, .1], [784, .3], [740, .1], [784, .32]], lose: [[392, .2], [349, .2], [311, .2], [262, .45]], alert: [[1200, .05], [900, .08]], toast: [[784, .08], [988, .08], [1319, .18]], fail: [[200, .12, 'sawtooth'], [150, .2, 'sawtooth']] };
+// 音檔用 <audio> 播放：直接雙擊 index.html 時，瀏覽器不准 fetch。floor 是辦公室環境音
+const CLIPS = {};
+function clipLoad() {
+  if (typeof Audio === 'undefined') return;
+  for (const id of ['office', 'boss', 'floor', 'magic', 'chest']) { const a = CLIPS[id] = new Audio(`audio/${id}.mp3`); a.preload = 'auto'; a.loop = !(id in SFX); a.onerror = () => { delete CLIPS[id]; }; }
+}
+const clipVol = k => (CFG[k] / 10) ** 1.5;
+function clipTick(s) { // 只讓現在該響的循環音檔響；探索曲會接著上次的位置播
+  const on = document.hidden || paused ? [] : [s, mode === 'world' && s === 'office' ? 'floor' : ''];
+  for (const id of ['office', 'boss', 'floor']) {
+    const a = CLIPS[id]; if (!a) continue;
+    a.volume = clipVol(id === 'floor' ? 'sfx' : 'bgm') * (id === 'floor' ? 1 : .7);
+    if (on.includes(id)) { if (a.paused) a.play().catch(() => {}); } else if (!a.paused) { a.pause(); if (id === 'boss' && s !== 'boss') a.currentTime = 0; }
+  }
+}
 const freq = n => { const m = n.match(/^([A-G]#?)(\d)$/); return 440 * 2 ** ((['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'].indexOf(m[1]) + 12 * (+m[2] + 1) - 69) / 12); };
 
 function audioStart() { // 瀏覽器規定要有按鍵之後才能發聲
   if (SND.ac || typeof AudioContext === 'undefined') return;
   SND.ac = new AudioContext();
   for (const k of ['bgm', 'sfx']) { SND.g[k] = SND.ac.createGain(); SND.g[k].connect(SND.ac.destination); }
-  applyVolume();
+  applyVolume(); clipLoad();
+  document.addEventListener('visibilitychange', () => clipTick(songNow())); // 切到別的分頁時主迴圈會停，音檔要自己停
 }
 function applyVolume() { if (SND.ac) for (const k of ['bgm', 'sfx']) SND.g[k].gain.value = (CFG[k] / 10) ** 1.5 * (k === 'bgm' ? .5 : .8); }
 function tone(f, at, len, type, out, vol) {
@@ -27,6 +43,7 @@ function tone(f, at, len, type, out, vol) {
 }
 function sfx(id) {
   if (!SND.ac || !CFG.sfx) return;
+  if (CLIPS[id]) { const a = CLIPS[id].cloneNode(); a.volume = clipVol('sfx'); a.play().catch(() => {}); return; }
   let t = SND.ac.currentTime;
   for (const [f, len, type] of SFX[id]) { tone(f, t, len * 1.3, type || 'square', SND.g.sfx, .22); t += len; }
 }
@@ -41,7 +58,8 @@ function audioTick() { // 每個畫面排入接下來 0.2 秒的音符
   if (!ac || ac.state !== 'running') return;
   const s = songNow();
   if (s !== SND.song) { SND.song = s; SND.i = 0; SND.next = ac.currentTime + .05; }
-  if (!s) return;
+  clipTick(s);
+  if (!s || CLIPS[s]) return;
   if (SND.next < ac.currentTime) SND.next = ac.currentTime + .02;
   const [beat, lead, bass] = SONGS[s], A = lead.split(' '), Bs = bass.split(' ');
   while (SND.next < ac.currentTime + .2) {

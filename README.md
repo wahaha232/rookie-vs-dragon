@@ -7,7 +7,7 @@
 
 - 用瀏覽器就能玩：不用安裝、不用帳號、不連伺服器
 - 以 Windows 桌面的 Chrome、Edge 為主
-- 原生 JavaScript 與 Canvas，沒有使用任何套件；圖像與音樂都由程式產生，字型為 GNU Unifont
+- 原生 JavaScript 與 Canvas，沒有使用任何套件；圖像由程式產生，音樂與音效有一部分是 `audio/` 裡的音檔、其餘由程式合成，字型為 GNU Unifont
 
 故事、人物與公司皆為虛構。
 
