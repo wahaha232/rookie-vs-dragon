@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" href="data:,">
+<title>菜鳥鬥惡龍</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+#box{position:relative;width:min(100vw,177.778vh);aspect-ratio:16/9}
+#game{width:100%;height:100%;image-rendering:pixelated;display:block}
+#name{display:none;position:absolute;left:38%;top:49%;width:24%;box-sizing:border-box;font:bold 26px MingLiU,monospace;
+ text-align:center;background:#101038;color:#fff;border:3px solid #fff;border-radius:6px;padding:8px;outline:none}
+#load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#080818;color:#f8d848;
+ font:bold 22px MingLiU,"Microsoft JhengHei",monospace;text-align:center;white-space:pre-line;padding:24px}
+#load i{display:block;width:50%;height:14px;border:3px solid #fff}#load b{display:block;width:0;height:100%;background:#48c0f8}
+</style>
+</head>
+<body>
+<div id="box"><canvas id="game" width="1280" height="720"></canvas>
+<input id="name" maxlength="10" aria-label="主角姓名" autocomplete="off">
+<div id="load" role="status"><span>載入中… Loading</span><i><b></b></i></div></div>
+<!-- 依序載入一般 script（非 module），所以直接雙擊 index.html 也能玩；node tools/build.js 會把它們合併到 dist -->
+<script>
+const BOOT = {
+  el: document.getElementById('load'),
+  progress(v) { this.el.querySelector('b').style.width = v * 100 + '%'; },
+  done() { this.el.remove(); this.ok = true; },
+  fail(e) { if (this.ok) return; this.ok = true; this.el.textContent = '遊戲無法啟動，請重新整理頁面，或改用最新版的 Chrome、Edge。\nThe game could not start. Please reload, or use the latest Chrome or Edge.\n\n' + (e && e.message || e); },
+};
+addEventListener('error', e => BOOT.fail(e.message || '檔案載入失敗 ' + (e.target.src || '')), true);
+const FILES = [
+  'js/config.js',
+  'data/actors.js',
+  'data/items.js',
+  'data/shops.js',
+  'data/monsters.js',
+  'data/npcs.js',
+  'data/maps.js',
+  'data/chapters.js',
+  'data/quests.js',
+  'data/barks.js',
+  'data/achievements.js',
+  'data/puzzles.js',
+  'data/banter.js',
+  'js/script.js',
+  'script/system.js',
+  'script/ch1.js',
+  'script/side_demo.js',
+  'script/ch2.js',
+  'script/ch3.js',
+  'script/ch4.js',
+  'script/ch5.js',
+  'script/ch6.js',
+  'script/ch7.js',
+  'script/endings.js',
+  'script/side.js',
+  'script/npc.js',
+  'lang/en_ui.js',
+  'lang/en_data.js',
+  'lang/en_script1.js',
+  'lang/en_script2.js',
+  'js/state.js',
+  'js/growth.js',
+  'js/gfx.js',
+  'js/sprites.js',
+  'js/tiles.js',
+  'js/ui.js',
+  'js/foes.js',
+  'js/world.js',
+  'js/events.js',
+  'js/battle.js',
+  'js/menu.js',
+  'js/shop.js',
+  'js/honor.js',
+  'js/audio.js',
+  'js/puzzle.js',
+  'js/journal.js',
+  'js/main.js',
+];
+let loaded = 0;
+for (const f of FILES) { const s = document.createElement('script'); s.src = f; s.async = false; s.onload = () => BOOT.progress(++loaded / FILES.length * .6); document.body.append(s); }
+</script>
+</body>
+</html>

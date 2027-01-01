@@ -1,0 +1,4 @@
+dist/
+*.zip
+scratch/
+graphify-out/
