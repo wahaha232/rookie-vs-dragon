@@ -657,6 +657,18 @@ senior: 看吧，我說過，改之前先備份。你們把我的話當冷笑話
   boss: 評估什麼？風這麼大！回家！全部回家！我負責！……這句話，我講出來了耶。
 * 自己填假單，先回家 <lean.self>
   -: 假單十秒就批准了。王經理的備註：「路上小心。叫其他人也學你。」
+// 第五章開放的商店內容。二樓是第五章必經；十二樓與一樓給已經過了那段的存檔。只出現一次
+=tip.shop.hr @enter.hr2 [ch>=5 -shoptip]
+> tip.shop
+=tip.shop.rd @enter.rd [ch>=5 -shoptip]
+> tip.shop
+=tip.shop.lobby @enter.lobby [ch>=5 -shoptip]
+> tip.shop
+=tip.shop
+!flag shoptip
+-: 手機震了一下，是資訊設備室的公告：|「一樓開始販售強化材料：電子零件、電路板、資料晶片，數量不限。要強化裝備，也在這裡辦。」
+-: 底下有人留言：「B1 機房角落那個回收商也開門了。什麼都收，也賣一些別處買不到的。」|十秒後，留言不見了。
+me*: 一樓買材料，B1 找回收商。……先記下來。
 
 // ───── 特定地點的隊友互動（每件一次，信任度夠高才會發生）
 =spot.server @enter.server [ch>=3 party.ops>=1 rel.ops>=3 -sp1]

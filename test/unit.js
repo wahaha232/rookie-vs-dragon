@@ -107,6 +107,18 @@ const T = {
       fresh(); G.ch = 4; assert(!seen() && !open()); G.cnt.col = 2; assert(seen() && open()); G.cnt.col = 0; G.ch = 5; assert(seen() && open(), '第五章一定開門');
     } finally { say = say0; }
   },
+  async 第五章商店提示() {
+    const say0 = say; let said = []; say = async (n, t) => { said.push(t); return 0; };
+    const enter = async map => { said = []; await talk('enter.' + map); return said.some(t => t.includes('強化材料')) && said.some(t => t.includes('回收商')); };
+    try {
+      for (const map of ['hr2', 'rd', 'lobby']) {
+        const ready = ch => { fresh(); G.ch = ch; Object.assign(G.flags, { e_rd: 1, ev1: 1, ev2: 1, ev3: 1, ev6: 1, ev7: 1, ev8: 1, ev10: 1 }); };
+        ready(4); assert(!await enter(map), map + ' 第四章還沒開賣，不能提示');
+        for (const ch of [5, 7]) { ready(ch); assert(await enter(map), map + ' 要提示'); for (const again of ['hr2', 'rd', 'lobby']) assert(!await enter(again), '只提示一次'); }
+      }
+      for (const m of ['part', 'board', 'datachip']) assert(SHOPS.gear.stock.some(([id, , when]) => id === m && when === 'ch>=5'), '提示要和開賣時間一致');
+    } finally { say = say0; }
+  },
   材料買賣不能套利() {
     fresh(); G.money = 9999; G.ch = 4; assert(!buy('gear', 'part', 1), '第五章才開賣'); G.ch = 5; for (const d of [0, 1]) { if (d) { G.quests.n1 = QUESTS.n1.steps.length; assert(discount() < 1); } for (const s in SHOPS) for (const [id] of SHOPS[s].stock) assert(buyPrice(s, id) > sellPrice(id), id + ' 可以買低賣高'); }
     addItem('kb1'); for (const [id, n] of [['part', 12], ['board', 6], ['datachip', 1]]) assert(buy('gear', id, n)); for (let i = 0; i < 3; i++) assert(enhance('kb1'), '只靠買的材料就能強化到最高'); assert(!G.items.part && !G.items.board && !G.items.datachip);

@@ -1224,6 +1224,10 @@ Go and ask Manager Wang directly
 Evaluate what? Look at that wind! Go home! Everyone, go home! I'll take responsibility! ...I actually said it.
 File your own leave and go home
 It's approved in ten seconds. Manager Wang's note: "Get home safe. Tell the others to do the same."
+=tip.shop
+Your phone buzzes. A notice from the IT Equipment Room:|"Now selling upgrade materials on 1F: electronic parts, circuit boards and data chips, no limit. Gear upgrades are done here, too."
+Someone has replied: "The recycler in the corner of the B1 server room is open now, too. Buys anything, and sells a few things you can't get elsewhere."|Ten seconds later, the reply is gone.
+Materials on 1F, the recycler on B1. ...Noted.
 =spot.server
 The elevator opens. Old Chen stops at the door and takes a deep breath.
 When I came down here alone, it used to feel huge.
