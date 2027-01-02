@@ -1,5 +1,8 @@
 // 進入點：標題畫面與主迴圈
 async function title() {
+  for (;;) { try { return await titleMenu(); } catch (e) { await recover(e); } } // 出錯就說明原因，再回到標題
+}
+async function titleMenu() {
   mode = 'title'; FX.pic = null; busy = true; FX.fade = FX.target = 0;
   if (!storageOk()) await tell('注意：這個瀏覽器目前不允許儲存資料（可能是無痕模式或網站設定）。\n可以照常遊玩，但離開前請到「存檔」匯出備份。');
   for (let i = [...slots(), AUTO].some(readSave) ? 1 : 0; ;) {
@@ -42,9 +45,35 @@ function drawTitle(time) {
   textC(CFG.lang === 'zh' ? 'Office Hero Saga' : 'A 16-Bit Office RPG', 240, 78, '#f8f8f8');
 }
 
-let lastT = 0;
+// ── 執行期錯誤。啟動時的錯誤由 index.html 的 BOOT.fail 顯示
+const errSeen = new Set();
+function logError(e) { // 同一個錯誤只記錄一次；第一次出現回傳 true
+  const k = String(e && e.stack || e);
+  if (errSeen.has(k)) return false;
+  errSeen.add(k); console.error(e); return true;
+}
+async function recover(e) { // 標題或選單出錯：收掉開著的視窗，說明原因後讓玩家繼續
+  logError(e); UI.length = 0; keyCatcher = null; FX.fade = FX.target = 0;
+  await tell('（程式發生例外：' + (e && e.message || e) + '）');
+  busy = false;
+}
+function onStray(ev) { // 沒有人處理的錯誤與 Promise rejection
+  ev.preventDefault();
+  if (logError(ev.error || ev.reason || ev.message)) toast('程式發生例外，建議先存檔');
+}
+
+const MAX_FAILS = 60; // 連續這麼多格出錯（約一秒），就顯示提示並改成每秒只試一次
+let lastT = 0, fails = 0;
 function frame(ms) {
-  requestAnimationFrame(frame); // 先排下一格：就算這一格出錯，遊戲也不會整個停住
+  // 先排下一格：就算這一格出錯，遊戲也不會整個停住
+  if (fails < MAX_FAILS) requestAnimationFrame(frame); else setTimeout(() => requestAnimationFrame(frame), 1000);
+  try {
+    step(ms);
+    if (fails >= MAX_FAILS) BOOT.stuck(false);
+    fails = 0;
+  } catch (e) { logError(e); if (++fails === MAX_FAILS) BOOT.stuck(true); }
+}
+function step(ms) {
   const time = ms / 1000, dt = Math.min(.05, time - lastT);
   lastT = time;
   pollPad(); audioTick(); held.ff = (held.ff || 0) + dt;
@@ -76,7 +105,7 @@ function onKey(k) {
   if (w) return w.key(k);
   if (mode !== 'world' || busy || P.t < 1) return;
   if (k === 'ok') interact();
-  if (k === 'no') mainMenu();
+  if (k === 'no') mainMenu().catch(recover);
 }
 
 // 離開或重新整理：能存就存，正在對話或戰鬥時請瀏覽器先詢問
@@ -89,7 +118,8 @@ addEventListener('beforeunload', e => { if (mode !== 'title' && (busy || topWidg
   const ids = Object.keys(MONSTERS);
   for (const [i, id] of ids.entries()) { monster(id); BOOT.progress(.6 + .4 * (i + 1) / ids.length); await new Promise(r => setTimeout(r)); }
   initInput(); applyScale(); document.title = tr('職場勇者傳');
-  BOOT.done();
+  if (!BOOT.done()) return; // 有檔案載入失敗：停在錯誤說明，不開始遊戲
+  addEventListener('error', onStray); addEventListener('unhandledrejection', onStray);
   requestAnimationFrame(frame);
-  title();
+  title().catch(logError); // 不等它結束：標題會一直開到玩家開始遊戲
 })().catch(e => BOOT.fail(e));

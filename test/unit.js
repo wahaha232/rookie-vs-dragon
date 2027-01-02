@@ -13,6 +13,74 @@ const T = {
     for (const f of [g => { g.map = 'nope'; }, g => { g.x = 999; }, g => { g.y = -1; }, g => { g.party = []; }, g => { g.party[0].id = 'x'; }, g => { g.party[0].lv = 999; }, g => { g.ch = 9; }, g => { g.v = 2; }, g => { g.party[1].extra = ['zz']; }]) assert.equal(t(f), null, String(f));
     const g = t(g => { g.items.fake = 3; g.items.bento = 1e9; g.evil = 1; delete g.choices; }); assert(!g.items.fake && g.items.bento === MAX_STACK && !('evil' in g) && g.choices);
   },
+  設定有問題時用預設值() {
+    const put = v => { localStorage.setItem(CFG_KEY, typeof v === 'string' ? v : JSON.stringify(v)); return normalizeConfig(readJson(CFG_KEY)); };
+    const mine = { lang: 'en', bgm: 0, sfx: 10, text: 3, anim: 2, msg: 0, scale: 3, mini: 0, keys: { up: 'KeyI', ok: 'Space' } };
+    assert.equal(JSON.stringify(put(mine)), JSON.stringify(mine), '正常設定不能被改掉');
+    assert.equal(JSON.stringify(put({ bgm: 7 })), JSON.stringify({ ...CFG_DEFAULT, bgm: 7 }), '舊設定缺少的欄位補上預設值');
+    for (const bad of ['', '{壞掉', 'null', '[1,2]', '5', '"abc"']) assert.equal(JSON.stringify(put(bad)), JSON.stringify(CFG_DEFAULT), bad);
+    for (const keys of [null, [], 'KeyA', 3]) { const c = put({ ...mine, keys }); assert.equal(JSON.stringify(c), JSON.stringify({ ...mine, keys: {} })); const old = CFG; CFG = c; assert.equal(keyOf('ArrowUp'), 'up'); CFG = old; }
+    assert.equal(JSON.stringify(put({ ...mine, keys: { up: 'KeyI', down: null, left: 5, right: '', ok: {}, hack: 'KeyQ' } }).keys), '{"up":"KeyI"}');
+    const wrong = { lang: ['fr', null, 1], bgm: [-1, 11, 1.5, '4', null, {}], sfx: [99, true], text: [4, -1], anim: [3, 'x'], msg: [3, []], scale: [4, null], mini: [2, '1'] };
+    for (const k in wrong) for (const v of wrong[k]) assert.equal(JSON.stringify(put({ ...mine, [k]: v })), JSON.stringify({ ...mine, [k]: CFG_DEFAULT[k] }), `${k}=${JSON.stringify(v)}`);
+    assert.equal(KEY_ACTS.join(), Object.keys(KEY_ACT).join()); assert(!Object.keys(CFG_DEFAULT.keys).length); localStorage.removeItem(CFG_KEY);
+  },
+  存檔欄位型別錯誤() {
+    fresh(); joinParty('qa', 3); Object.assign(G.items, { bento: 2 }); G.flags.badge = 1; G.quests.m1 = 1; G.cnt.bug = 4; G.dex.bug = { kills: 3 }; G.got.bento = 1;
+    const copy = f => { const g = JSON.parse(JSON.stringify(G)); f(g); return g; }, blank = blankGame('x');
+    for (const k of ['flags', 'quests', 'items', 'rel', 'lean', 'cnt', 'got', 'talk', 'ach', 'scan', 'paid', 'stock', 'seen', 'dex', 'up', 'choices']) for (const v of [null, [], 'x', 7, undefined]) { const g = fixSave(copy(g => { g[k] = v; })); assert(g, k); assert.equal(JSON.stringify(g[k]), '{}', `${k}=${JSON.stringify(v)}`); assert.equal(g.party.length, 2); }
+    for (const [k, v] of [['seen', { lobby: null, nope: [1] }], ['dex', { bug: null, nope: { kills: 1 } }], ['stock', { store: null, nope: {} }], ['choices', { a: null, b: ['x'], c: [1, 2] }], ['flags', { a: null, b: 0, c: false }], ['cnt', { bug: '3', up: null }], ['scan', { nope: 1 }], ['got', { constructor: 1 }], ['ach', { nope: {} }], ['paid', { nope: 1 }], ['quests', { nope: 1, m1: 1.5, m2: -9 }]]) assert.equal(JSON.stringify(fixSave(copy(g => { g[k] = v; }))[k]), '{}', k);
+    for (const [k, v, want] of [['outfits', null, ['hero']], ['outfits', ['nope', 3], ['hero']], ['outfit', 'nope', 'hero'], ['outfit', null, 'hero'], ['title', 'nope', null], ['title', {}, null], ['track', 'nope', ''], ['date', 5, ''], ['name', null, '阿新'], ['diff', 9, 1], ['diff', 'length', 1], ['spawn', null, blank.spawn], ['spawn', { map: 'lobby', x: null, y: 2, dir: 'up' }, blank.spawn], ['day', null, 1], ['time', 'x', 0], ['ng', {}, 0]]) assert.equal(JSON.stringify(fixSave(copy(g => { g[k] = v; }))[k]), JSON.stringify(want), k);
+    assert.equal(fixSave(copy(g => { g.quests.m1 = 999; })).quests.m1, QUESTS.m1.steps.length); assert.equal(fixSave(copy(g => { g.quests.m1 = -1; })).quests.m1, -1, '失敗的任務要保留');
+    const seen = fixSave(copy(g => { g.seen.lobby = [7, null, 'x']; })).seen.lobby; assert.equal(seen.length, MAPS.lobby.rows.length); assert.equal(seen[0], 7); assert(seen.every(Number.isInteger));
+  },
+  隊員資料錯誤() {
+    fresh(); joinParty('qa', 3); const ops = G.party.pop(); G.reserve = [ops];
+    const t = f => { const g = JSON.parse(JSON.stringify(G)); f(g, g.party[0]); return fixSave(g); };
+    for (const v of [null, {}, 'x', 5, [], [null], ['hero'], [{}]]) assert.equal(t(g => { g.party = v; }), null, 'party ' + JSON.stringify(v));
+    for (const v of [[null], ['qa'], [{ id: 'constructor', lv: 1 }]]) assert.equal(t(g => { g.reserve = v; }), null, 'reserve ' + JSON.stringify(v));
+    for (const v of [null, {}, 'x']) assert.equal(JSON.stringify(t(g => { g.reserve = v; }).reserve), '[]');
+    assert.equal(t(g => { g.reserve = [JSON.parse(JSON.stringify(g.party[0]))]; }), null, '同一個人不能出現兩次');
+    for (const f of [(g, m) => { m.skills = { nope: 1 }; }, (g, m) => { m.skills = { constructor: 1 }; }, (g, m) => { m.skills = null; }, (g, m) => { m.extra = 'x'; }, (g, m) => { m.lv = '3'; }, (g, m) => { m.lv = 0; }]) assert.equal(t(f), null, String(f));
+    for (const v of ['nope', 'bento', 'uniform', 'constructor', 5, {}]) assert.equal(t((g, m) => { m.weapon = v; }).party[0].weapon, null, '武器欄 ' + JSON.stringify(v));
+    const bad = t((g, m) => { Object.assign(g, { money: -5, sp: -1, kills: 1e99 }); Object.assign(m, { hp: 1e6, mp: -3, exp: 1e6, total: null, row: 'x', tired: null, perm: { hp: 'x', nope: 3, atk: 1e9, def: 2 }, evil: 1 }); g.up = { kb0: 99, kb1: 0, nope: 2 }; }), m = bad.party[0];
+    assert.deepEqual([bad.money, bad.sp, bad.kills, m.mp, m.total, m.row, m.tired, JSON.stringify(m.perm), 'evil' in m, JSON.stringify(bad.up)], [0, 0, 1e9, 0, 0, 1, 0, '{"atk":999,"def":2}', false, '{"kb0":3}']);
+    assert.equal(m.exp, expNext(1) - 1); const now = G; G = bad; assert.equal(m.hp, stats(m).hp); G = now;
+    assert(t((g, m) => { m.hp = null; m.perm = null; }).party[0].hp > 0);
+    G = null; assert(fixSave(JSON.parse(JSON.stringify(now)))); assert.equal(G, null, '檢查存檔不能動到目前的遊戲'); G = now;
+  },
+  async 匯入損壞的檔案() {
+    fresh(); G.money = 777; recordClear('A'); const txt = exportText(), oe = console.error, say0 = say, ls = list, ce = document.createElement; console.error = () => {};
+    let file; document.createElement = () => ({ files: [file], click() { this.onchange(); } }); // 假的檔案選擇視窗
+    try {
+      for (let i = 1; i < txt.length; i += 97) assert.equal(typeof parseImport(txt.slice(0, i)), 'string');
+      for (const save of [null, [], 5, 'x', { v: 1 }, { v: '1' }, { ...G, party: null }]) assert.equal(typeof parseImport(JSON.stringify({ game: SAVE_TAG, v: 1, save })), 'string');
+      for (const clear of [null, [], 5, {}, { n: 9, ends: {}, col: 3 }, { ...clears(), gear: null }]) { const r = parseImport(JSON.stringify({ game: SAVE_TAG, v: 1, save: G, clear })); assert.equal(r.clear, null); assert.equal(r.save.money, 777); }
+      const said = []; say = async (n, t) => { said.push(t); return 0; }; list = async () => 1; localStorage.removeItem(slotKey(1));
+      file = { size: 10, text: async () => { throw Error('讀取失敗'); } }; await importSave(); assert.equal(said.pop(), '無法讀取這個檔案。'); assert.equal(localStorage.getItem(slotKey(1)), null);
+      file = { size: 10, text: async () => txt.slice(0, 50) }; await importSave(); assert.equal(said.length, 1); assert.equal(localStorage.getItem(slotKey(1)), null, '壞檔案不能寫進欄位');
+      file = { size: 10, text: async () => txt }; await importSave(); assert.equal(readSave(1).money, 777);
+    } finally { console.error = oe; say = say0; list = ls; document.createElement = ce; }
+  },
+  讀不出來的存檔會先備份() {
+    fresh(); const broken = '{"v":1,"name":"舊進度"'; localStorage.setItem(slotKey(2), broken); assert.equal(readSave(2), null); assert.equal(localStorage.getItem(slotKey(2)), broken, '讀取時不能動到原本的資料');
+    assert(saveGame(2)); assert(readSave(2)); assert.equal(localStorage.getItem(slotKey(2) + BAK), broken);
+    G.money = 5; assert(saveGame(2)); assert.equal(localStorage.getItem(slotKey(2) + BAK), broken, '正常存檔不會蓋掉備份');
+    const set = localStorage.setItem, oe = console.error; console.error = () => {}; localStorage.setItem(slotKey(2), broken); localStorage.setItem = (k, v) => { if (k.endsWith(BAK)) throw Error('quota'); set(k, v); };
+    try { assert.equal(saveGame(2), false); assert.equal(localStorage.getItem(slotKey(2)), broken, '備份失敗就不能覆蓋'); } finally { localStorage.setItem = set; console.error = oe; }
+    localStorage.removeItem(slotKey(2)); localStorage.removeItem(slotKey(2) + BAK);
+  },
+  async 通關紀錄型別錯誤() {
+    const ls = list, blank = JSON.stringify(normalizeClear({}));
+    for (const v of ['null', '[]', '5', '{壞掉']) { localStorage.setItem(CLEAR_KEY, v); assert.equal(JSON.stringify(clears()), blank, v); }
+    for (const v of [null, {}, 'duck', 3, [null, 'nope', 5, {}, 'constructor']]) for (const k of ['col', 'gear', 'outfits']) {
+      localStorage.setItem(CLEAR_KEY, JSON.stringify({ ends: { A: 1 }, n: 1, [k]: v })); const c = clears(); assert.equal(JSON.stringify(c[k]), k === 'outfits' ? '["hero"]' : '[]', k + JSON.stringify(v)); assert(c.ends.A && c.n === 1);
+      list = async o => o.items.length - 1; await newGamePlus('二號', 1); assert(G.party.length === 1 && fixSave(G), '二周目要能開始');
+    }
+    const c = normalizeClear({ ends: { A: 1, Z: 1 }, n: 'x', col: ['duck', 'duck', 'bento'], gear: ['kb1', 'duck'], ach: null, dex: { bug: 5 }, title: 'nope' });
+    assert.deepEqual([c.n, Object.keys(c.ends).join(), c.col.join(), c.gear.join(), JSON.stringify(c.ach), JSON.stringify(c.dex), c.title], [1, 'A', 'duck', 'kb1', '{}', '{}', null]);
+    list = ls; localStorage.removeItem(CLEAR_KEY);
+  },
   內心話只有一層括號() { assert.equal(thought('要走嗎？'), '（要走嗎？）'); assert.equal(thought('（要走嗎？）'), '（要走嗎？）'); assert.equal(thought('(Leave?)'), '(Leave?)'); assert.equal(thought('（嘆氣）走吧。'), '（（嘆氣）走吧。）'); },
   讀檔先停在最新存檔() { assert.equal(newest([null, null, null, null]), 0); assert.equal(newest([null, { date: '2027/01/01 10:00' }, { date: '2026/12/31 23:59' }, { date: '2027/01/01 10:00' }]), 3); assert.equal(newest([{ date: '2027/01/02 00:00' }, null, null, { date: '2027/01/01 10:00' }]), 0); },
   儲存被擋時不假裝成功() { const old = localStorage.setItem, oe = console.error; console.error = () => {}; localStorage.setItem = () => { throw Error('quota'); }; assert.equal(saveGame(0), false); assert.equal(storageOk(), false); localStorage.setItem = old; console.error = oe; assert(storageOk()); },

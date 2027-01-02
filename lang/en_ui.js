@@ -17,7 +17,7 @@ addLang({
   // 探索
   '電梯：要去幾樓？': 'Elevator: which floor?', '現在': 'Here', '未開放': 'Closed', '發現寶箱　EXP +{0}': 'Found a chest  EXP +{0}', '調查　EXP +{0}': 'Investigated  EXP +{0}', '大廳的沙發。要坐下來休息一下嗎？': 'The lobby sofa. Sit down and rest?', '休息': 'Rest', '護理師': 'Nurse', '全隊檢查一次是 40 SP，要看診嗎？': 'A full team checkup is 40 SP. Would you like one?', '看診': 'Yes, please',
   'SP 不足。護理師說：「那先去沙發躺一下，那裡免費。」': 'Not enough SP. The nurse says: "Then go lie on the sofa. That one\'s free."', '全隊的 HP、MP 完全恢復，過勞也消除了！': "The team's HP and MP are full, and burnout is gone!", '趴在桌上瞇了五分鐘。': 'You nap at your desk for five minutes.', '全隊恢復了少量 HP 與 MP。': 'The team recovered a little HP and MP.',
-  '已自動存檔': 'Autosaved', '自動存檔失敗！請到「存檔」匯出備份': 'Autosave failed! Export a backup from Save', '第 {0} 天': 'Day {0}', '到 12F 找王經理，聊聊接下來的工作': 'Talk to Manager Wang on 12F about what comes next', '［{0}］{1}': '[{0}] {1}',
+  '已自動存檔': 'Autosaved', '程式發生例外，建議先存檔': 'Error occurred. Please save soon', '無法讀取這個檔案。': 'This file could not be read.', '自動存檔失敗！請到「存檔」匯出備份': 'Autosave failed! Export a backup from Save', '第 {0} 天': 'Day {0}', '到 12F 找王經理，聊聊接下來的工作': 'Talk to Manager Wang on 12F about what comes next', '［{0}］{1}': '[{0}] {1}',
   // 成長、榮譽
   'LEVEL UP！': 'LEVEL UP!', '{0}　Lv {1} → {2}　{3}': '{0}  Lv {1} → {2}  {3}', '技能點 +{0}（目前 {1}）': 'Skill points +{0} (now {1})', '{0}」「{1}': '{0}, {1}', '{0}升級了！': '{0} leveled up!', '學會了「{0}」！': 'Learned {0}!', '可以到選單「專精」使用技能點。': 'Spend skill points under Mastery in the menu.',
   '已經強化到最高': 'Already at max level', '升到 Lv {0} 自動學會': 'Learned automatically at Lv {0}', '需要 Lv {0}': 'Requires Lv {0}', '需要先學會「{0}」': 'Requires {0} first', '技能點不足': 'Not enough skill points', '{0}。': '{0}.',

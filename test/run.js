@@ -3,6 +3,7 @@ const fs = require('fs'), path = require('path'), boot = require('./boot.js');
 const { fork } = require('child_process'), PARTS = 5;
 const root = path.join(__dirname, '..'), only = process.argv[2] && process.argv[2][0] !== '-' ? process.argv[2] : '', verbose = process.argv.includes('-v');
 const src = ['js', 'script', 'data'].flatMap(d => fs.readdirSync(path.join(root, d)).map(f => fs.readFileSync(path.join(root, d, f), 'utf8'))).join('\n');
+process.on('unhandledRejection', e => { console.error('沒有處理的 Promise rejection：', e); process.exit(1); });
 (async () => {
   if (!only || only === 'check') {
     const run = boot('test/check.js');
@@ -14,7 +15,7 @@ const src = ['js', 'script', 'data'].flatMap(d => fs.readdirSync(path.join(root,
     if (clips.length) throw Error('缺少音檔：' + clips.join(' '));
     console.log('靜態檢查通過：' + run('`${Object.keys(SCRIPT).length} 段對話、${Object.keys(QUESTS).length} 個任務、${Object.keys(MAPS).length} 張地圖`'));
   }
-  if (!only || only === 'unit') await boot('test/bot.js', 'test/unit.js')('units()');
+  if (!only || only === 'unit') { await boot('test/bot.js', 'test/unit.js')('units()'); await require('./main.js')(); }
   if (only === 'screenpart') return boot('test/screen.js')(`screens('${process.argv[3]}', ${+process.env.N || 3})`);
   if (!only || only === 'screen') await Promise.all(['zh', 'en'].map(l => new Promise((ok, no) => fork(__filename, ['screenpart', l]).on('exit', c => c ? no(Error('排版檢查失敗')) : ok()))));
   if (only === 'part') { const miss = await boot('test/bot.js')(`playAll(${verbose}, ${+process.argv[3]}, ${PARTS})`); process.send([...miss]); return; }

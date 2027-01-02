@@ -134,6 +134,7 @@ async function playGame(opt) {
   for (let n = 0; !G.end; n++) {
     assert(n < 1500, '主線走不完：' + currentObjective());
     if (ch !== G.ch) { ch = G.ch; }
+    assert.equal(JSON.stringify(fixSave(G)), JSON.stringify(G), '正常的進度被存檔檢查改掉了');
     shopping(); await upkeep(); if (G.end) break;
     const key = stateKey(), t = targets().find(t => (tried.get(t.o.id + key) || 0) < (t.main ? 60 : 2)); // 亂選可能一直選「再想一下」，主線多給幾次
     if (!t) { // 卡住：把所有看得到的東西都看過一遍前，先打怪（任務需要擊敗數）

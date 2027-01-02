@@ -118,7 +118,7 @@ async function scrollText(title, lines) {
     if (top + n < rows.length) text('▼', 440, 328, '#f8d848'); if (top) text('▲', 440, 18, '#f8d848');
   }, k => { if (k === 'down') top = Math.min(Math.max(0, rows.length - n), top + 3); else if (k === 'up') top = Math.max(0, top - 3); else return closeKey(k); });
 }
-const clears = () => readJson(CLEAR_KEY, { ends: {}, n: 0 });
+const clears = () => normalizeClear(readJson(CLEAR_KEY));
 async function recapMenu() {
   const H = '#a0c8f8', done = t => Object.keys(G.quests).filter(q => t(QUESTS[q]) && questDone(q));
   const pages = {
@@ -155,7 +155,7 @@ async function settingsMenu() {
       ['顯示模式', document.fullscreenElement ? '全螢幕' : '視窗', async () => { try { await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()); } catch (e) { await tell('瀏覽器不允許切換全螢幕。'); } }, '全螢幕／視窗'],
       ['小地圖', CFG.mini ? '顯示' : '隱藏', cyc('mini', 2), '遊戲中也可以按 M 切換'],
       ['按鍵設定', '', keyMenu, '更改方向、確定、取消的按鍵'], ['操作說明', '', helpScreen, '查看所有操作'], ['恢復預設設定', '', async () => { if (await say('', '要把所有設定恢復成預設值嗎？\n存檔不會受影響。', ['取消', '恢復']) === 1) { CFG = { ...CFG_DEFAULT, keys: {} }; applyVolume(); applyScale(); } }, '音量、速度、按鍵全部還原'],
-      ['刪除所有資料', '', async () => { if (await say('', '要刪除所有存檔和通關紀錄嗎？\n刪除之後無法復原。', ['取消', '刪除']) === 1 && await say('', '真的確定嗎？', ['取消', '確定刪除']) === 1) { for (const s of [0, 1, 2, 3]) localStorage.removeItem(slotKey(s)); localStorage.removeItem(CLEAR_KEY); await tell('資料已經全部刪除。'); } }, '刪除前會再確認兩次'],
+      ['刪除所有資料', '', async () => { if (await say('', '要刪除所有存檔和通關紀錄嗎？\n刪除之後無法復原。', ['取消', '刪除']) === 1 && await say('', '真的確定嗎？', ['取消', '確定刪除']) === 1) { for (const s of [0, 1, 2, 3]) { localStorage.removeItem(slotKey(s)); localStorage.removeItem(slotKey(s) + BAK); } localStorage.removeItem(CLEAR_KEY); await tell('資料已經全部刪除。'); } }, '刪除前會再確認兩次'],
     ];
     i = await list({ x: 140, y: 8, w: 332, rows: 12, idx: i, title: '設定', items: rows.map(x => ({ t: x[0], r: x[1] })), onMove: j => { help.t = rows[j][3]; } });
     if (i >= 0) { await rows[i][2](); saveCfg(); }

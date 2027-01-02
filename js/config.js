@@ -1,9 +1,24 @@
 // 玩家設定（獨立於存檔）、語系。翻譯資料在 lang/*.js
 const CFG_KEY = 'rookie_dragon_config', CLEAR_KEY = 'rookie_dragon_clear';
 const CFG_DEFAULT = { lang: 'zh', bgm: 4, sfx: 6, text: 1, anim: 1, msg: 1, scale: 0, mini: 1, keys: {} };
-const readJson = (k, d) => { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch (e) { return { ...d }; } };
+const KEY_ACTS = ['up', 'down', 'left', 'right', 'ok', 'no'];
+const CFG_MAX = { bgm: 10, sfx: 10, text: 3, anim: 2, msg: 2, scale: 3, mini: 1 }; // 都是 0 到上限的整數
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const has = (table, k) => typeof k === 'string' && Object.hasOwn(table, k); // 避免 constructor 這類內建名稱被當成資料
+// 讀出一個物件；沒有資料、JSON 損壞或不是物件時回傳空物件
+function readJson(k) {
+  try { const v = JSON.parse(localStorage.getItem(k)); return isObj(v) ? v : {}; } catch (e) { return {}; }
+}
+// 逐欄檢查，有問題的欄位用預設值，其他欄位保留玩家的設定
+function normalizeConfig(raw) {
+  const src = isObj(raw) ? raw : {}, out = { ...CFG_DEFAULT, keys: {} };
+  if (src.lang === 'zh' || src.lang === 'en') out.lang = src.lang;
+  for (const k in CFG_MAX) if (Number.isInteger(src[k]) && src[k] >= 0 && src[k] <= CFG_MAX[k]) out[k] = src[k];
+  if (isObj(src.keys)) for (const k of KEY_ACTS) if (typeof src.keys[k] === 'string' && /^\w{1,30}$/.test(src.keys[k])) out.keys[k] = src.keys[k];
+  return out;
+}
 const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.error(e); return false; } };
-let CFG = readJson(CFG_KEY, CFG_DEFAULT);
+let CFG = normalizeConfig(readJson(CFG_KEY));
 const saveCfg = () => writeJson(CFG_KEY, CFG);
 const SPEED = [1.6, 1, .5]; // 慢、普通、快：等待時間的倍率
 

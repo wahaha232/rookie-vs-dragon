@@ -75,26 +75,87 @@ function useItemOn(id, m, unit) {
   return it.all && msgs.length > 1 ? '全隊都恢復了！' : msgs.join('');
 }
 
-// 檢查並修正存檔（自己的舊存檔、玩家匯入的檔案都經過這裡）。壞掉或版本太新回傳 null
+// ── 檢查存檔與通關紀錄（自己的舊存檔、玩家匯入的檔案都經過這裡）
+const isNum = v => typeof v === 'number' && isFinite(v);
+// 範圍內的整數；不是數字就用預設值 d
+const intIn = (v, min, max, d = min) => isNum(v) ? Math.min(max, Math.max(min, Math.floor(v))) : d;
+const BIG = 1e9;
+// 逐項檢查物件：fix(值, 名稱) 回傳修正後的值，回傳 undefined 就丟掉這一項
+function fixMap(o, fix) {
+  const out = {};
+  if (isObj(o)) for (const k of Object.keys(o)) { const v = k === '__proto__' ? undefined : fix(o[k], k); if (v !== undefined) out[k] = v; }
+  return out;
+}
+const fixMarks = (o, table) => fixMap(o, (v, k) => v && (!table || has(table, k)) ? 1 : undefined); // 有發生過就是 1
+const fixCounts = o => fixMap(o, v => isNum(v) ? intIn(v, 0, BIG) : undefined);
+const fixList = (a, good) => Array.isArray(a) ? [...new Set(a)].filter(good) : [];
+const fixAch = o => fixMap(o, (v, k) => v && has(ACHIEVEMENTS, k) ? { ch: intIn(v.ch, 1, CHAPTERS.length), date: typeof v.date === 'string' ? v.date : '' } : undefined);
+const fixDex = o => fixMap(o, (v, k) => isObj(v) && has(MONSTERS, k) ? { kills: intIn(v.kills, 0, BIG) } : undefined);
+const fixOutfits = a => { const l = fixList(a, k => has(PEOPLE, k)); return l.includes('hero') ? l : ['hero', ...l]; };
+const fixTitle = t => has(TITLES, t) ? t : null;
+const isGear = (id, type) => has(ITEMS, id) && ITEMS[id].type === type;
+const validPos = p => isObj(p) && has(MAPS, p.map) && has(DIRS, p.dir) && Number.isInteger(p.x) && Number.isInteger(p.y) && !!(MAPS[p.map].rows[p.y] || '')[p.x];
+
+// 一位隊員。是誰、等級、學會的技能猜不出來，有錯就回傳 null；其他欄位可以修正
+function fixMember(m) {
+  if (!isObj(m) || !has(ACTORS, m.id) || !Number.isInteger(m.lv) || m.lv < 1 || m.lv > GROWTH.maxLv) return null;
+  if (!Array.isArray(m.extra) || !m.extra.every(s => has(SKILLS, s)) || !isObj(m.skills) || !Object.keys(m.skills).every(s => has(SKILLS, s))) return null;
+  const out = { id: m.id, lv: m.lv, exp: intIn(m.exp, 0, Math.max(0, expNext(m.lv) - 1)), total: intIn(m.total, 0, BIG), hp: intIn(m.hp, 0, BIG, BIG), mp: intIn(m.mp, 0, BIG, BIG) };
+  for (const s of SLOTS) out[s] = isGear(m[s], s === 'acc2' ? 'acc' : s) ? m[s] : null;
+  return Object.assign(out, { row: m.row ? 1 : 0, tired: m.tired ? 1 : 0, perm: fixMap(m.perm, (v, k) => STATS.includes(k) && isNum(v) ? intIn(v, 0, 999) : undefined), extra: [...new Set(m.extra)], skills: fixMap(m.skills, v => intIn(v, 1, 3)) });
+}
+
+// 回傳檢查過的存檔；版本太新或重要資料猜不出來時回傳 null（原本的資料仍留在瀏覽器裡）
 // 之後格式有變時：SAVE_VERSION 加 1，並在 MIGRATE 補上「舊版號: 把 g 改成下一版」
 const MIGRATE = {};
 function fixSave(raw) {
-  if (!raw || typeof raw !== 'object' || !Number.isInteger(raw.v) || raw.v > SAVE_VERSION) return null;
-  let g = JSON.parse(JSON.stringify(raw));
+  if (!isObj(raw) || !Number.isInteger(raw.v) || raw.v > SAVE_VERSION) return null;
+  const g = JSON.parse(JSON.stringify(raw));
   while (g.v < SAVE_VERSION) { if (!MIGRATE[g.v]) return null; MIGRATE[g.v](g); g.v++; }
-  const base = blankGame(String(g.name || '').slice(0, 10) || '阿新'), out = { ...base };
-  for (const k in base) if (k !== 'name' && k in g && (base[k] === null || typeof g[k] === typeof base[k] && Array.isArray(g[k]) === Array.isArray(base[k]))) out[k] = g[k];
-  if ('end' in g && ENDINGS[g.end]) out.end = g.end;
-  const row = MAPS[out.map] && MAPS[out.map].rows[out.y], num = v => typeof v === 'number' && isFinite(v);
-  if (!row || !row[out.x] || !DIRS[out.dir] || !MAPS[(out.spawn || {}).map] || !CHAPTERS[out.ch - 1] || !DIFF[out.diff] || ![out.money, out.sp, out.time, out.day].every(num)) return null;
-  for (const id in out.items) if (!ITEMS[id] || !Number.isInteger(out.items[id]) || out.items[id] < 1) delete out.items[id]; else out.items[id] = Math.min(MAX_STACK, out.items[id]);
-  for (const id in out.quests) if (!QUESTS[id] || !Number.isInteger(out.quests[id])) delete out.quests[id];
-  const ok = m => m && ACTORS[m.id] && Number.isInteger(m.lv) && m.lv >= 1 && m.lv <= GROWTH.maxLv && [m.hp, m.mp, m.exp, m.total].every(num) && SLOTS.every(s => !m[s] || ITEMS[m[s]]) && Array.isArray(m.extra) && m.extra.every(s => SKILLS[s]) && m.skills && Object.keys(m.skills).every(s => SKILLS[s]) && m.perm;
-  if (!out.party.length || out.party.length > 4 || out.party[0].id !== 'hero' || ![...out.party, ...out.reserve].every(ok)) return null;
-  if (!PEOPLE[out.outfit]) out.outfit = 'hero';
-  if (out.title && !TITLES[out.title]) out.title = null;
+  if (!validPos(g) || !Number.isInteger(g.ch) || !CHAPTERS[g.ch - 1]) return null;
+  if (!Array.isArray(g.party) || !g.party.length || g.party.length > 4) return null;
+  const party = g.party.map(fixMember), reserve = (Array.isArray(g.reserve) ? g.reserve : []).map(fixMember);
+  const ids = [...party, ...reserve].map(m => m && m.id);
+  if (ids.includes(null) || new Set(ids).size !== ids.length || ids[0] !== 'hero') return null;
+
+  const base = blankGame((typeof g.name === 'string' ? g.name : '').slice(0, 10) || '阿新'), out = { ...base, party, reserve };
+  for (const k of ['map', 'x', 'y', 'dir', 'ch']) out[k] = g[k];
+  for (const k of ['sp', 'money', 'kills', 'ng']) out[k] = intIn(g[k], 0, BIG, base[k]);
+  out.day = intIn(g.day, 1, BIG);
+  out.time = isNum(g.time) ? Math.max(0, g.time) : 0;
+  out.diff = Number.isInteger(g.diff) && DIFF[g.diff] ? g.diff : base.diff;
+  if (validPos(g.spawn)) out.spawn = { map: g.spawn.map, x: g.spawn.x, y: g.spawn.y, dir: g.spawn.dir };
+
+  out.flags = fixMarks(g.flags);
+  out.quests = fixMap(g.quests, (v, k) => has(QUESTS, k) && Number.isInteger(v) && v >= -1 ? Math.min(v, QUESTS[k].steps.length) : undefined); // -1 是失敗
+  out.items = fixMap(g.items, (v, k) => has(ITEMS, k) && Number.isInteger(v) && v >= 1 ? Math.min(MAX_STACK, v) : undefined);
+  for (const k of ['rel', 'lean']) out[k] = fixMap(g[k], v => isNum(v) ? v : undefined);
+  for (const k of ['cnt', 'talk']) out[k] = fixCounts(g[k]);
+  out.got = fixMarks(g.got, ITEMS); out.scan = fixMarks(g.scan, MONSTERS); out.paid = fixMarks(g.paid, PAYDAYS);
+  out.ach = fixAch(g.ach); out.dex = fixDex(g.dex);
+  out.stock = fixMap(g.stock, (v, k) => has(SHOPS, k) && isObj(v) ? fixCounts(v) : undefined);
+  out.seen = fixMap(g.seen, (v, k) => has(MAPS, k) && Array.isArray(v) ? MAPS[k].rows.map((_, y) => Number.isInteger(v[y]) ? v[y] : 0) : undefined);
+  out.up = fixMap(g.up, (v, k) => has(ITEMS, k) && Number.isInteger(v) && v >= 1 ? Math.min(3, v) : undefined);
+  out.choices = fixMap(g.choices, v => Array.isArray(v) && v.length === 2 && v.every(s => typeof s === 'string') ? v : undefined);
+
+  out.title = fixTitle(g.title); out.outfits = fixOutfits(g.outfits);
+  if (has(PEOPLE, g.outfit)) out.outfit = g.outfit;
+  if (has(QUESTS, g.track)) out.track = g.track;
+  if (typeof g.date === 'string') out.date = g.date;
+  if (has(ENDINGS, g.end)) out.end = g.end;
+
+  const old = G; G = out; // stats() 會看目前遊戲的稱號與裝備強化，所以先換成這一份，算完再換回來
+  try { [...party, ...reserve].forEach(clampMember); } finally { G = old; }
   return out;
 }
+// 通關紀錄（二周目用）。有問題的項目丟掉，其他保留
+function normalizeClear(raw) {
+  const c = isObj(raw) ? raw : {}, ends = fixMarks(c.ends, ENDINGS);
+  return { ends, n: Math.max(intIn(c.n, 0, BIG), Object.keys(ends).length), ach: fixAch(c.ach), got: fixMarks(c.got, ITEMS), dex: fixDex(c.dex), scan: fixMarks(c.scan, MONSTERS), outfits: fixOutfits(c.outfits), title: fixTitle(c.title),
+    col: fixList(c.col, k => isGear(k, 'col')), gear: fixList(c.gear, k => ['weapon', 'armor', 'acc'].some(t => isGear(k, t))) };
+}
+// 匯入的通關紀錄會取代原本的，所以欄位型別不對就整份不用
+const clearComplete = c => isObj(c) && ['ends', 'ach', 'got', 'dex', 'scan'].every(k => isObj(c[k])) && ['outfits', 'col', 'gear'].every(k => Array.isArray(c[k]));
 const storageOk = () => { try { localStorage.setItem('rookie_dragon_test', '1'); localStorage.removeItem('rookie_dragon_test'); return true; } catch (e) { return false; } };
 const SAVE_TAG = 'rookie-vs-dragon'; // 改名前的代號，不可更改，否則舊存檔讀不到
 const exportText = () => JSON.stringify({ game: SAVE_TAG, v: SAVE_VERSION, save: G, clear: clears() });
@@ -103,13 +164,19 @@ function parseImport(txt) {
   let d; try { d = JSON.parse(txt); } catch (e) { return '這不是正確的 JSON 檔案。'; }
   if (!d || d.game !== SAVE_TAG) return '這不是《職場勇者傳》的存檔。';
   if (d.v > SAVE_VERSION) return '這份存檔來自較新的遊戲版本，請先更新遊戲。';
-  const save = fixSave(d.save); return save ? { save, clear: d.clear } : '存檔內容已經損壞，無法匯入。';
+  let save = null; try { save = fixSave(d.save); } catch (e) { console.error(e); }
+  return save ? { save, clear: clearComplete(d.clear) ? normalizeClear(d.clear) : null } : '存檔內容已經損壞，無法匯入。';
 }
 const slotKey = i => 'rookie_dragon_save_' + (i + 1);
+// 欄位裡有讀不出來的資料（損壞或來自較新版本）時，覆蓋之前先另存一份。備份失敗回傳 false
+const BAK = '_bak';
+function keepBroken(i) {
+  try { const raw = localStorage.getItem(slotKey(i)); if (raw && !readSave(i)) localStorage.setItem(slotKey(i) + BAK, raw); return true; } catch (e) { console.error(e); return false; }
+}
 function saveGame(i) {
   const d = new Date(), p = n => String(n).padStart(2, '0');
   G.date = `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-  try { localStorage.setItem(slotKey(i), JSON.stringify(G)); return true; } catch (e) { console.error(e); return false; }
+  return keepBroken(i) && writeJson(slotKey(i), G);
 }
 function readSave(i) {
   try {

@@ -26,10 +26,14 @@ body{display:flex;align-items:center;justify-content:center}
 const BOOT = {
   el: document.getElementById('load'),
   progress(v) { this.el.querySelector('b').style.width = v * 100 + '%'; },
-  done() { this.el.remove(); this.ok = true; },
-  fail(e) { if (this.ok) return; this.ok = true; this.el.textContent = '遊戲無法啟動，請重新整理頁面，或改用最新版的 Chrome、Edge。\nThe game could not start. Please reload, or use the latest Chrome or Edge.\n\n' + (e && e.message || e); },
+  state: 'loading', // loading 載入中 → ready 可以玩；或 failed 無法啟動
+  done() { if (this.state !== 'loading') return false; this.el.remove(); this.state = 'ready'; return true; },
+  fail(e) { if (this.state !== 'loading') return; this.state = 'failed'; this.el.textContent = '遊戲無法啟動，請重新整理頁面，或改用最新版的 Chrome、Edge。\nThe game could not start. Please reload, or use the latest Chrome or Edge.\n\n' + (e && e.message || e); },
+  // 開始玩之後畫面連續出錯才用；恢復正常就收起來
+  stuck(on) { if (!on) return this.el.remove(); this.el.textContent = '遊戲畫面發生錯誤，正在嘗試恢復。\n如果一直停在這裡，請重新整理頁面，再選「繼續遊戲」。\nSomething went wrong and the game is trying to recover.\nIf it stays like this, reload the page and choose Continue.'; document.getElementById('box').append(this.el); },
 };
 addEventListener('error', e => BOOT.fail(e.message || '檔案載入失敗 ' + (e.target.src || '')), true);
+addEventListener('unhandledrejection', e => BOOT.fail(e.reason));
 const FILES = [
   'js/config.js',
   'data/actors.js',

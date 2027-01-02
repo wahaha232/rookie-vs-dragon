@@ -263,13 +263,14 @@ const pickFile = () => new Promise(res => { const el = document.createElement('i
 async function importSave() {
   const f = await pickFile(); held.length = 0;
   if (!f) return;
-  const r = f.size > 2e6 ? '檔案太大，不是遊戲存檔。' : parseImport(await f.text());
+  let r;
+  try { r = f.size > 2e6 ? '檔案太大，不是遊戲存檔。' : parseImport(await f.text()); } catch (e) { console.error(e); r = '無法讀取這個檔案。'; }
   if (typeof r === 'string') return tell(r);
   const i = await slotList('匯入到哪一格？');
   if (i < 0 || readSave(i) && await say('', '這個欄位已經有進度，要覆蓋嗎？', ['取消', '覆蓋']) !== 1) return;
   const c = clears(), d = r.clear;
-  if (d && d.ends && d.n > c.n && ['ach', 'got', 'dex', 'scan', 'outfits', 'col', 'gear'].every(k => d[k] && typeof d[k] === 'object') && [...d.col, ...d.gear].every(k => ITEMS[k])) writeJson(CLEAR_KEY, { ...d, ends: { ...c.ends, ...d.ends } });
-  await tell(writeJson(slotKey(i), r.save) ? '匯入完成！可以從「讀檔」或「繼續遊戲」開始。' : SAVE_FAIL);
+  if (d && d.n > c.n) writeJson(CLEAR_KEY, { ...d, ends: { ...c.ends, ...d.ends } });
+  await tell(keepBroken(i) && writeJson(slotKey(i), r.save) ? '匯入完成！可以從「讀檔」或「繼續遊戲」開始。' : SAVE_FAIL);
 }
 const SAVE_FAIL = '存檔失敗！瀏覽器不允許儲存，或空間已滿。\n請用「匯出存檔」把進度存成檔案。';
 async function saveMenu() {
