@@ -17,12 +17,20 @@ function solidAt(map, x, y) {
   return !!TILES[ch].solid || map.objs.some(o => o.x === x && o.y === y && visible(o));
 }
 
+// 劇情、戰鬥或選單中途出錯：收掉開著的視窗，戰鬥直接結束回到地圖，讓玩家可以繼續
+function cleanUp() {
+  UI.length = 0; keyCatcher = null; paused = false; FX.fade = FX.target = 0; FX.pic = null; FX.song = '';
+  if (!B) return;
+  B = null; mode = 'world';
+  for (const m of G.party) if (m.hp <= 0) m.hp = 1;
+  resetFoes(); grace = 2.5; // 剛才碰到的怪物先離開，避免馬上又出錯
+}
 // 執行一段劇情；期間不能走動
 async function run(ev, arg) {
   if (busy) return;
   busy = true; held.length = 0;
   if (ev === 'bossfight') saveGame(AUTO); // Boss 前的檢查點
-  try { await (STORY[ev] ? STORY[ev](arg) : talk(ev)); checkAchievements(); } catch (e) { console.error(e); await tell('（程式發生例外：' + e.message + '）'); }
+  try { await (STORY[ev] ? STORY[ev](arg) : talk(ev)); checkAchievements(); } catch (e) { console.error(e); cleanUp(); pendingSave = false; /* 劇情只做到一半，不蓋掉上一次的自動存檔 */ await tell('（程式發生例外：' + e.message + '）'); }
   if (pendingSave && mode === 'world') { pendingSave = false; toast(saveGame(AUTO) ? '已自動存檔' : '自動存檔失敗！請到「存檔」匯出備份'); }
   busy = false; held.length = 0;
   grace = Math.max(grace, .6);

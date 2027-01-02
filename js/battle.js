@@ -85,7 +85,12 @@ async function setStatus(u, id) {
 }
 
 const ENEMY_X = { 1: [105], 2: [62, 150], 3: [40, 105, 170] };
-async function battle(ids, { flee = true } = {}) {
+// 畫面一直畫不出來時，主迴圈會用 abortBattle 中止戰鬥，由 run() 收尾
+function battle(ids, opt) {
+  return Promise.race([new Promise((_, no) => { abortBattle = no; }), fight(ids, opt)]);
+}
+let abortBattle = null;
+async function fight(ids, { flee = true } = {}) {
   const count = {}, dup = id => ids.filter(i => i === id).length > 1;
   B = { party: G.party.map(allyUnit), foes: ids.map(id => foeUnit(id, MONSTERS[id].name + (dup(id) ? 'ABC'[count[id] = (count[id] ?? -1) + 1] : ''))), msg: '', pops: [], fx: [], fallen: false, bg: curMap().bg, sel: null, act: null, flee, order: [] };
   for (const id of ids) G.dex[id] ||= { kills: 0 };

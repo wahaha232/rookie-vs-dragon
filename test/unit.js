@@ -100,6 +100,21 @@ const T = {
   怪物生成與移動() {
     for (const map in MAPS) if (MAPS[map].foes) { fresh(); G.quests = { m3: 2, m4: 2, m5: 4 }; G.ch = 4; const [x, y] = MAPS[map].spawn; placePlayer(map, x, y, 'down'); for (let i = 0; i < 30; i++) spawnFoe(); assert(foes.length && foes.length <= MAPS[map].foes.max, map); busy = false; for (let i = 0; i < 600; i++) { for (const f of foes) { if (f.t < 1) f.t = 1; else foeStep(f); assert(isZone(f.x, f.y), map + ' 怪物走出活動區'); } } }
   },
+  async 戰鬥中途出錯會回到地圖() {
+    const cc = chooseCommands, vic = victory, say0 = say, oe = console.error, said = []; console.error = () => {}; say = async (n, t) => { said.push(t); return 0; };
+    const begin = () => { fresh(); placePlayer('server', ...MAPS.server.spawn.slice(0, 2), 'down'); foes = []; for (let i = 0; i < 50 && !foes.length; i++) spawnFoe(); assert(foes.length); saveGame(AUTO); said.length = 0; return foes[0]; };
+    const safe = why => { assert.equal(mode, 'world', why); assert.equal(B, null); assert.equal(busy, false); assert.equal(UI.length, 0); assert(!paused && !FX.fade && !FX.pic); assert(grace >= 2.5 && foes.every(f => dist(f, G) >= 6), '附近不能有怪物'); assert(G.party.every(m => m.hp > 0)); assert.equal(said.filter(t => t.includes('程式發生例外')).length, 1); assert(fixSave(G)); };
+    try {
+      for (const [why, set] of [['下指令時', () => { chooseCommands = async () => { G.party[0].hp = 0; UI.push({ draw() {} }); paused = true; throw Error('壞了'); }; }], ['勝利結算時', () => { chooseCommands = cc; victory = async () => { throw Error('壞了'); }; }], ['畫面畫不出來', () => { victory = vic; chooseCommands = () => { setImmediate(() => abortBattle(Error('畫面壞了'))); return new Promise(() => {}); }; }]]) {
+        const f = begin(), money = G.money, auto = localStorage.getItem(slotKey(AUTO)); gainExp(G.party[0], 3000); healAll(); pendingSave = true; set(); await run('contact', f); safe(why); assert.equal(G.money, money); assert.equal(localStorage.getItem(slotKey(AUTO)), auto, '不能蓋掉自動存檔'); assert.equal(pendingSave, false);
+      }
+      // 劇情裡的戰鬥出錯：劇情停在原地，不會當成打贏；修好之後可以重打
+      begin(); const body = [{ cmd: 'battle', args: ['bug'] }, { cmd: 'flag', args: ['won'] }]; STORY.testFight = () => playBody(body);
+      chooseCommands = async () => { throw Error('壞了'); }; await run('testFight'); safe('劇情戰鬥'); assert(!G.flags.won);
+      chooseCommands = cc; gainExp(G.party[0], 3000); healAll(); await run('testFight'); assert(G.flags.won && mode === 'world' && B === null);
+      fresh(); FX.fade = FX.target = 1; FX.pic = 'bug'; STORY.testFight = () => { throw Error('壞了'); }; await run('testFight'); assert(!FX.fade && !FX.pic && !busy && mode === 'world', '一般劇情出錯也不會留在黑畫面');
+    } finally { chooseCommands = cc; victory = vic; say = say0; console.error = oe; delete STORY.testFight; pendingSave = false; paused = false; }
+  },
   async 解謎真的解得開() {
     addUI = REAL.addUI; list = REAL.list;
     for (const id in PUZZLES) {

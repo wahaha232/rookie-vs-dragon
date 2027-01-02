@@ -52,8 +52,8 @@ function logError(e) { // 同一個錯誤只記錄一次；第一次出現回傳
   if (errSeen.has(k)) return false;
   errSeen.add(k); console.error(e); return true;
 }
-async function recover(e) { // 標題或選單出錯：收掉開著的視窗，說明原因後讓玩家繼續
-  logError(e); UI.length = 0; keyCatcher = null; FX.fade = FX.target = 0;
+async function recover(e) { // 標題或選單出錯：說明原因後讓玩家繼續
+  logError(e); cleanUp();
   await tell('（程式發生例外：' + (e && e.message || e) + '）');
   busy = false;
 }
@@ -71,7 +71,11 @@ function frame(ms) {
     step(ms);
     if (fails >= MAX_FAILS) BOOT.stuck(false);
     fails = 0;
-  } catch (e) { logError(e); if (++fails === MAX_FAILS) BOOT.stuck(true); }
+  } catch (e) {
+    logError(e);
+    if (++fails !== MAX_FAILS) return;
+    if (mode === 'battle') { fails = 0; abortBattle(e); } else BOOT.stuck(true); // 戰鬥畫不出來就回地圖
+  }
 }
 function step(ms) {
   const time = ms / 1000, dt = Math.min(.05, time - lastT);

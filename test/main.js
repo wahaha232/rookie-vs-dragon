@@ -60,6 +60,11 @@ const T = {
     for (let i = 0; i < 5; i++) { run('timers.shift()[0]()'); tick(run); } assert.equal(run('logs.length'), 1); assert.equal(run('timers.length + frames.length'), 1, '不能越排越多');
     run('bad = false; timers.shift()[0]()'); tick(run); assert.equal(run('el.shown'), false, '恢復後收起提示'); run('timers.length && timers.shift()[0]()'); tick(run, 3); assert.equal(run('frames.length'), 1); assert.equal(run('timers.length'), 0);
   },
+  async 戰鬥畫面一直出錯會回到地圖() {
+    const run = await start(); run(`UI.length = 0; newGame('測試員'); mode = 'world'; busy = false; placePlayer('lobby', 12, 12, 'up'); updateWorld = () => {}; bmsg = async () => {}; bark = async () => {}; drawBattle = () => { throw Error('戰鬥畫面壞了'); }; frames.length = 1; fails = 0;`);
+    run(`STORY.t = () => battle(['bug'], { flee: false }); run('t'); 0`); await turn(); assert.equal(run('mode'), 'battle');
+    tick(run, 60); await turn(); assert.equal(run('mode'), 'world'); assert.equal(run('B'), null); assert.equal(run('busy'), false); assert(run('said.at(-1)').includes('戰鬥畫面壞了')); assert.equal(run('el.shown'), false); tick(run, 3); assert.equal(run('fails'), 0); assert.equal(run('frames.length'), 1);
+  },
   async 一格出錯下一格照常() {
     const run = await start(); run(`var c = 0; drawTitle = () => { if (c++ === 0) throw Error('一次'); };`); tick(run, 3); assert.equal(run('c'), 3); assert.equal(run('fails'), 0);
   },
