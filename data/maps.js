@@ -128,7 +128,7 @@ const MAPS = {
       { id: 'oldrack', x: 11, y: 20, on: 1, ev: 'oldrack', mark: 'n5=0 | ch3_3=1' },
       { id: 'oldsrv', x: 22, y: 12, on: 1, ev: 'oldsrv', mark: 'b2=0' },
       { id: 'golem', x: 13, y: 3, mon: 'debt', ox: 16, ev: 'bossfight', mark: 'm5=2', when: '-bossDown' },
-      { id: 'recycler', x: 1, y: 18, spr: 'recycler', ev: 'recycler', when: 'cnt.col>=2' },
+      { id: 'recycler', x: 1, y: 18, spr: 'recycler', ev: 'recycler', when: 'cnt.col>=2 | ch>=5' },
       { id: 'BB', x: 11, y: 3, kind: 'rare', chest: ['esdsuit', 1], ev: 'chest', when: '+bossDown' },
       { id: 'BC', x: 16, y: 3, kind: 'rare', chest: ['permhp', 1], ev: 'chest', when: '+bossDown' },
       { id: 'B1', x: 1, y: 9, kind: 'rare', chest: ['laptop', 1], ev: 'chest' },

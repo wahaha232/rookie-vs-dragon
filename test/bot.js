@@ -101,7 +101,7 @@ function dress() {
   for (const m of all()) for (const sl of SLOTS) for (const id of itemList(sl.replace('2', ''))) if (canWear(m, id) && (!m[sl] || score(m, id) > score(m, m[sl]))) equip(m, sl, id);
 }
 function shopping() {
-  if (G.flags.badge) for (const [id, , c] of SHOPS.gear.stock) if (cond(c)) for (const m of all()) { const sl = slotFor(id); if (canWear(m, id) && G.money >= buyPrice('gear', id) + 150 && score(m, id) > (m[sl] ? score(m, m[sl]) : 0) + 2 && buy('gear', id, 1)) { equip(m, sl, id); } }
+  if (G.flags.badge) for (const [id, , c] of SHOPS.gear.stock) if (ITEMS[id].stat && cond(c)) for (const m of all()) { const sl = slotFor(id); if (canWear(m, id) && G.money >= buyPrice('gear', id) + 150 && score(m, id) > (m[sl] ? score(m, m[sl]) : 0) + 2 && buy('gear', id, 1)) { equip(m, sl, id); } }
   dress();
   for (const id of ['part', 'board', 'datachip', 'cpu']) if (canSell(id) > 0) sell(id, canSell(id));
   for (const [id, n] of [['aid2', 5], ['energy', 3], ['aid1', 4], ['mint', 0]]) { const r = SHOPS.store.stock.find(s => s[0] === id); while (r && cond(r[2]) && (G.items[id] || 0) < n && G.money > 200 + buyPrice('store', id)) if (!buy('store', id, 1)) break; }

@@ -48,7 +48,7 @@ function askCount(name, max, price, sign) {
 
 async function openShop(id) {
   const s = SHOPS[id];
-  if (!cond(s.when)) return tell('現在沒有營業。');
+  if (!anyCond(s.when)) return tell('現在沒有營業。');
   await say(s.clerk, s.hi);
   const head = panel(() => {
     win(8, 8, 200, 92); text(s.name, 22, 18, '#f8d848'); text(s.clerk, 22, 40, '#a0c8f8');

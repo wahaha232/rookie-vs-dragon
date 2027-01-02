@@ -91,6 +91,18 @@ const T = {
     assert(sell('aid1', 3)); assert.equal(G.money, 925); assert(!sell('aid1', 1)); assert(!buy('gear', 'station', 1), '未解鎖不能買');
     G.items.shard = 3; assert(!sell('shard', 1)); G.flags.badge = 1; G.money = 9999; assert(buy('gear', 'kb1', 2) && !buy('gear', 'kb1', 1), '庫存');
   },
+  async 獎章與回收商() {
+    const say0 = say, said = []; say = async (n, t) => { said.push(t); return 0; };
+    try {
+      fresh(); await questStart('ch4_3'); await questFinish('ch4_3'); assert.equal(G.items.medal, 1); assert(said.some(t => t.includes('金牌員工獎章')));
+      const seen = () => visible(MAPS.server.objs.find(o => o.id === 'recycler')), open = () => anyCond(SHOPS.recycle.when);
+      fresh(); G.ch = 4; assert(!seen() && !open()); G.cnt.col = 2; assert(seen() && open()); G.cnt.col = 0; G.ch = 5; assert(seen() && open(), '第五章一定開門');
+    } finally { say = say0; }
+  },
+  材料買賣不能套利() {
+    fresh(); G.money = 9999; G.ch = 4; assert(!buy('gear', 'part', 1), '第五章才開賣'); G.ch = 5; for (const d of [0, 1]) { if (d) { G.quests.n1 = QUESTS.n1.steps.length; assert(discount() < 1); } for (const s in SHOPS) for (const [id] of SHOPS[s].stock) assert(buyPrice(s, id) > sellPrice(id), id + ' 可以買低賣高'); }
+    addItem('kb1'); for (const [id, n] of [['part', 12], ['board', 6], ['datachip', 1]]) assert(buy('gear', id, n)); for (let i = 0; i < 3; i++) assert(enhance('kb1'), '只靠買的材料就能強化到最高'); assert(!G.items.part && !G.items.board && !G.items.datachip);
+  },
   裝備強化() { fresh(); G.money = 9999; addItem('kb1'); Object.assign(G.items, { part: 50, board: 50, datachip: 9 }); const a = gearStat('kb1', 'atk'); for (let i = 0; i < 3; i++) assert(enhance('kb1')); assert(!enhance('kb1')); assert(gearStat('kb1', 'atk') > a); },
   雙傷害() {
     fresh(); mode = 'battle'; const u = allyUnit(G.party[0]), avg = (id, type) => { const f = foeUnit(id, id); let n = 0; for (let i = 0; i < 400; i++) n += calcDamage(u, f, 1, { type, crit: false }).v; return n / 400; };

@@ -24,6 +24,7 @@ async function titleMenu() {
 }
 async function enterGame(g) {
   await fade(1); G = g; FX.song = FX.pic = ''; backlog.length = 0;
+  if (questDone('ch4_3') && !G.got.medal) { addItem('medal'); toast('獲得了「金牌員工獎章」！'); } // 舊存檔補發
   placePlayer(G.map, G.x, G.y, G.dir); mode = 'world'; await fade(0); busy = false;
 }
 

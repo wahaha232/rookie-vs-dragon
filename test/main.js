@@ -48,6 +48,10 @@ const T = {
     const run = await start(`var n = 0; list = () => n++ < 2 ? Promise.reject(Error('標題壞了')) : new Promise(() => {});`);
     assert.equal(run('BOOT.state'), 'ready'); assert.equal(run('n'), 3, '兩次失敗後第三次正常'); assert.equal(run('said.length'), 2); assert(run('said[0]').includes('標題壞了')); assert.equal(run('mode'), 'title'); assert.equal(run('busy'), true);
   },
+  async 舊存檔會補發獎章一次() {
+    const run = await start(); run(`newGame('測試員'); G.quests.ch4_3 = 1; G.ch = 7; var s = JSON.stringify(G); enterGame(fixSave(JSON.parse(s)));`); await turn(); assert.equal(run('G.items.medal'), 1); assert.equal(run('G.cnt.col'), 1); assert.equal(run('toasts.length'), 1);
+    run('enterGame(fixSave(JSON.parse(JSON.stringify(G))))'); await turn(); assert.equal(run('G.items.medal'), 1); run(`newGame('新人'); enterGame(G)`); await turn(); assert.equal(run('G.items.medal'), undefined);
+  },
   async 選單出錯不會卡住() {
     const run = await start(); run(`mode = 'world'; busy = false; newGame('測試員'); UI.length = 0; list = async () => { throw Error('選單壞了'); }; onKey('no');`); await turn();
     assert.equal(run('busy'), false); assert.equal(run('UI.length'), 0); assert(run('said.at(-1)').includes('選單壞了'));
