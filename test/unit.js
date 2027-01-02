@@ -81,6 +81,14 @@ const T = {
     assert.deepEqual([c.n, Object.keys(c.ends).join(), c.col.join(), c.gear.join(), JSON.stringify(c.ach), JSON.stringify(c.dex), c.title], [1, 'A', 'duck', 'kb1', '{}', '{}', null]);
     list = ls; localStorage.removeItem(CLEAR_KEY);
   },
+  獎勵文字中英文都通順() {
+    const old = CFG.lang;
+    try {
+      for (const [lang, want] of [['zh', '獎勵：技能點 3、稱號「DRAGON 終結者」'], ['en', 'Reward: Skill points +3, Title: DRAGON Terminator']]) {
+        CFG.lang = lang; trCache.clear(); assert.equal(tr('獎勵：' + rewardText(ACHIEVEMENTS.dragon.reward)), want);
+      }
+    } finally { CFG.lang = old; trCache.clear(); }
+  },
   內心話只有一層括號() { assert.equal(thought('要走嗎？'), '（要走嗎？）'); assert.equal(thought('（要走嗎？）'), '（要走嗎？）'); assert.equal(thought('(Leave?)'), '(Leave?)'); assert.equal(thought('（嘆氣）走吧。'), '（（嘆氣）走吧。）'); },
   讀檔先停在最新存檔() { assert.equal(newest([null, null, null, null]), 0); assert.equal(newest([null, { date: '2027/01/01 10:00' }, { date: '2026/12/31 23:59' }, { date: '2027/01/01 10:00' }]), 3); assert.equal(newest([{ date: '2027/01/02 00:00' }, null, null, { date: '2027/01/01 10:00' }]), 0); },
   儲存被擋時不假裝成功() { const old = localStorage.setItem, oe = console.error; console.error = () => {}; localStorage.setItem = () => { throw Error('quota'); }; assert.equal(saveGame(0), false); assert.equal(storageOk(), false); localStorage.setItem = old; console.error = oe; assert(storageOk()); },

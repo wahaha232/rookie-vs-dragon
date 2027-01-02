@@ -8,7 +8,7 @@ function drawToasts(dt) { // 只畫不擋操作，一次顯示一則
   if (a.t >= life) { toasts.shift(); return; }
   const x = 480 - (w + 8) * k;
   if (a.small) { win(x, 44, w, 28); text(a.small, x + 14, 48, '#80f890'); return; }
-  const desc = wrap(a.desc, 228), rew = a.rew ? wrap('獎勵：' + a.rew, 264) : [], ry = 90 + desc.length * 18; // 長文字換行，框跟著長高；寬度留一格給行尾標點
+  const desc = wrapTidy(a.desc, 228), rew = a.rew ? wrapTidy('獎勵：' + (textW('獎勵：' + a.rew) > 264 ? a.rew.replace(/(、|, )(?=[^、,]*$)/, '$1\n') : a.rew), 264) : [], ry = 90 + desc.length * 18; // 長文字換行，框跟著長高（獎勵放不下時最後一項另起一行）；寬度留一格給行尾標點
   win(x, 44, w, 52 + desc.length * 18 + (rew.length && 4 + rew.length * 18));
   medal(x + 12, 54, a.cat, true);
   fitText(a.head, x + 52, 50, 236, '#f8d848'); fitText(a.name, x + 52, 70, 236);

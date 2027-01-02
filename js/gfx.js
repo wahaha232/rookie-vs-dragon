@@ -74,6 +74,12 @@ function wrap(s, width) {
   return out;
 }
 
+// 最後一行只剩一兩個字時，縮窄一點重新換行
+function wrapTidy(s, width) {
+  const first = wrap(s, width);
+  for (let w = width, l = first; w > width / 2; w -= 8, l = wrap(s, w)) if (l.length < 2 || [...l.at(-1)].length > 2) return l;
+  return first;
+}
 // 經典 RPG 視窗
 function win(x, y, w, h) {
   uctx.fillStyle = '#000'; uctx.fillRect(x + 1, y + 1, w - 2, h - 2);

@@ -64,5 +64,5 @@ function checkAchievements() {
     if (rankOf() > before) toasts.push({ t: 0, cat: 4, head: '榮譽等級提升！', name: RANKS[rankOf()].name, desc: '新的識別證還是同一張照片。', rew: '' });
   }
 }
-const rewardText = w => [w.exp && `EXP ${w.exp}`, w.sp && `技能點 ${w.sp}`, w.money && `${w.money} SP`, ...Object.entries(w.items || {}).map(([k, n]) => `${ITEMS[k].name}×${n}`), w.title && `稱號「${TITLES[w.title].name}」`, w.outfit && `服裝「${OUTFITS[w.outfit]}」`].filter(Boolean).join('、');
+const rewardText = w => [w.exp && `EXP ${w.exp}`, w.sp && `技能點 ${w.sp}`, w.money && `${w.money} SP`, ...Object.entries(w.items || {}).map(([k, n]) => `${ITEMS[k].name}×${n}`), w.title && `稱號「${TITLES[w.title].name}」`, w.outfit && `服裝「${OUTFITS[w.outfit]}」`].filter(Boolean).map(tr).join(tr('、')); // 逐項翻譯，整串一起翻英文順序會錯
 const OUTFITS = { hero: '藍襯衫', hero2: '黑色帽T' };

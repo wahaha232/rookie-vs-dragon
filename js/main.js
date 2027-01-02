@@ -2,14 +2,16 @@
 async function title() {
   for (;;) { try { return await titleMenu(); } catch (e) { await recover(e); } } // 出錯就說明原因，再回到標題
 }
+let logo = true; // 標題大字只在主選單顯示，開子選單時收起來，不會被視窗壓到
 async function titleMenu() {
   mode = 'title'; FX.pic = null; busy = true; FX.fade = FX.target = 0;
   if (!storageOk()) await tell('注意：這個瀏覽器目前不允許儲存資料（可能是無痕模式或網站設定）。\n可以照常遊玩，但離開前請到「存檔」匯出備份。');
   for (let i = [...slots(), AUTO].some(readSave) ? 1 : 0; ;) {
     const has = [...slots(), AUTO].some(readSave), cl = clears();
     const acts = [['新遊戲', 1], ['繼續遊戲', has], ['二周目', cl.n > 0], ['匯入存檔', 1], ['設定', 1], ['操作說明', 1]].filter(a => a[0] !== '二周目' || a[1]);
+    logo = true;
     i = await list({ x: 170, y: 352 - acts.length * 22 - 20, w: 140, cancel: false, idx: i, items: acts.map(([t, on]) => ({ t, off: !on })) });
-    const a = acts[i][0];
+    const a = acts[i][0]; logo = false;
     if (a === '設定') { await settingsMenu(); continue; }
     if (a === '操作說明') { await helpScreen(); continue; }
     if (a === '匯入存檔') { await importSave(); continue; }
@@ -41,6 +43,7 @@ function drawTitle(time) {
   }
   r(c, '#181830', 0, H - 22, W, 22); r(c, '#303058', 0, H - 22, W, 2);
   c.drawImage(person('hero', 'up'), (W / 2 | 0) - 84, H - 64, 32, 48); c.drawImage(person('qa', 'up'), (W / 2 | 0) + 52, H - 64, 32, 48);
+  if (!logo) return;
   const s = CFG.lang === 'zh' ? '職場勇者傳' : 'Office Hero Saga', z = 48, x = 240 - textW(s, z) / 2;
   for (const [dx, dy, col] of [[-2, 0, '#400818'], [2, 0, '#400818'], [0, -2, '#400818'], [0, 4, '#400818'], [0, 2, '#b83018'], [0, 0, '#f8d848']]) text(s, x + dx, 22 + dy, col, z, null);
   textC(CFG.lang === 'zh' ? 'Office Hero Saga' : 'A 16-Bit Office RPG', 240, 78, '#f8f8f8');

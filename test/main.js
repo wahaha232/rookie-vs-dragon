@@ -52,6 +52,10 @@ const T = {
     const run = await start(); run(`newGame('測試員'); G.quests.ch4_3 = 1; G.ch = 7; var s = JSON.stringify(G); enterGame(fixSave(JSON.parse(s)));`); await turn(); assert.equal(run('G.items.medal'), 1); assert.equal(run('G.cnt.col'), 1); assert.equal(run('toasts.length'), 1);
     run('enterGame(fixSave(JSON.parse(JSON.stringify(G))))'); await turn(); assert.equal(run('G.items.medal'), 1); run(`newGame('新人'); enterGame(G)`); await turn(); assert.equal(run('G.items.medal'), undefined);
   },
+  async 標題大字只在主選單顯示() {
+    const run = await start(`var seen = [], step1 = 0; settingsMenu = async () => { seen.push('設定' + logo); }; list = o => { seen.push((o.items.at(-1).t === '操作說明' ? '主選單' : '其他') + logo); step1++; return step1 === 1 ? Promise.resolve(o.items.findIndex(x => x.t === '設定')) : step1 === 2 ? Promise.resolve(0) : step1 === 3 ? Promise.resolve(-1) : new Promise(() => {}); };`);
+    assert.equal(run('seen.join()'), '主選單true,設定false,主選單true,其他false,主選單true');
+  },
   async 選單出錯不會卡住() {
     const run = await start(); run(`mode = 'world'; busy = false; newGame('測試員'); UI.length = 0; list = async () => { throw Error('選單壞了'); }; onKey('no');`); await turn();
     assert.equal(run('busy'), false); assert.equal(run('UI.length'), 0); assert(run('said.at(-1)').includes('選單壞了'));
