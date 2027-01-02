@@ -73,6 +73,19 @@ const T = {
     run(`STORY.t = () => battle(['bug'], { flee: false }); run('t'); 0`); await turn(); assert.equal(run('mode'), 'battle');
     tick(run, 60); await turn(); assert.equal(run('mode'), 'world'); assert.equal(run('B'), null); assert.equal(run('busy'), false); assert(run('said.at(-1)').includes('戰鬥畫面壞了')); assert.equal(run('el.shown'), false); tick(run, 3); assert.equal(run('fails'), 0); assert.equal(run('frames.length'), 1);
   },
+  async 中止的戰鬥不會再往下跑() {
+    const ready = `UI.length = 0; newGame('測試員'); mode = 'world'; busy = false; placePlayer('lobby', 12, 12, 'up'); bmsg = bark = async () => {}; substitute = async () => {}; chooseCommands = async () => []; STORY.t = () => battle(['bug'], { flee: false });`, later = () => new Promise(r => setTimeout(r, 150));
+    // 「全隊累倒」的過場到一半時中止：不能再播戰敗對話、也不能把玩家傳回檢查點
+    let run = await start(); run(`${ready} var talked = []; talk = async id => { talked.push(id); }; playRound = async () => 'lose'; card = () => wait(60); run('t'); 0`); await turn(); assert.equal(run('mode'), 'battle');
+    run(`abortBattle(Error('中止')); 0`); await turn(); assert.equal(run('busy'), false); await later(); assert.equal(run('talked.join()'), ''); assert.equal(run('[G.x, G.y].join()'), '12,12');
+    // 結束的淡出到一半時中止，馬上又開始另一場：舊的那場不能把新的關掉
+    run = await start(); run(`${ready} var n = 0; victory = async () => { fade = () => wait(60); }; playRound = () => n++ ? new Promise(() => {}) : Promise.resolve('win'); run('t'); 0`); await turn();
+    run(`abortBattle(Error('中止')); 0`); await turn(); run(`fade = async () => {}; run('t'); 0`); await turn(); assert.equal(run('mode'), 'battle'); await later(); assert.equal(run('mode'), 'battle'); assert(run('!!B && busy'));
+  },
+  async 連錯誤提示都失敗也能繼續操作() {
+    const run = await start(); run(`UI.length = 0; newGame('測試員'); mode = 'world'; busy = false; tell = async () => { throw Error('提示壞了'); }; STORY.t = async () => { throw Error('劇情壞了'); }; run('t').catch(() => {}); 0`.replace('tell = ', 'say = ')); await turn(); assert.equal(run('busy'), false);
+    run(`busy = true; recover(Error('選單壞了')).catch(() => {}); 0`); await turn(); assert.equal(run('busy'), false);
+  },
   async 一格出錯下一格照常() {
     const run = await start(); run(`var c = 0; drawTitle = () => { if (c++ === 0) throw Error('一次'); };`); tick(run, 3); assert.equal(run('c'), 3); assert.equal(run('fails'), 0);
   },

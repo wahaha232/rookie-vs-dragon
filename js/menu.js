@@ -268,8 +268,7 @@ async function importSave() {
   if (typeof r === 'string') return tell(r);
   const i = await slotList('匯入到哪一格？');
   if (i < 0 || readSave(i) && await say('', '這個欄位已經有進度，要覆蓋嗎？', ['取消', '覆蓋']) !== 1) return;
-  const c = clears(), d = r.clear;
-  if (d && d.n > c.n) writeJson(CLEAR_KEY, { ...d, ends: { ...c.ends, ...d.ends } });
+  if (r.clear && r.clear.n) writeJson(CLEAR_KEY, mergeClear(clears(), r.clear));
   await tell(keepBroken(i) && writeJson(slotKey(i), r.save) ? '匯入完成！可以從「讀檔」或「繼續遊戲」開始。' : SAVE_FAIL);
 }
 const SAVE_FAIL = '存檔失敗！瀏覽器不允許儲存，或空間已滿。\n請用「匯出存檔」把進度存成檔案。';

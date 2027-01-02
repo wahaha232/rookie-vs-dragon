@@ -85,6 +85,7 @@ return async function (lang, rounds = 3) {
     const opts = b => b.flatMap(s => (s.opts || []).flatMap(o => [o.t, ...opts(o.body)]));
     for (const id in SCRIPT) for (const o of opts(SCRIPT[id].body)) { where = id; if (textW(fillName(tr(o))) * .65 > 400) note('選項太長', tr(o)); }
   }
+  UI.length = 0; if (await Promise.race([list({ x: 0, y: 0, w: 100, items: [] }), turn()]) !== -1 || UI.length) throw Error('空的清單要直接返回');
   if (seen.size) { console.error([...seen].map(([k, v]) => `${k}　（${v}）`).join('\n')); throw Error(`排版檢查 ${seen.size} 個問題`); }
   console.log(`排版檢查通過（${lang}）：${shots} 個畫面`);
 };

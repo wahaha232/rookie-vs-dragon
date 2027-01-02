@@ -129,7 +129,8 @@ function fixSave(raw) {
   out.flags = fixMarks(g.flags);
   out.quests = fixMap(g.quests, (v, k) => has(QUESTS, k) && Number.isInteger(v) && v >= -1 ? Math.min(v, QUESTS[k].steps.length) : undefined); // -1 是失敗
   out.items = fixMap(g.items, (v, k) => has(ITEMS, k) && Number.isInteger(v) && v >= 1 ? Math.min(MAX_STACK, v) : undefined);
-  for (const k of ['rel', 'lean']) out[k] = fixMap(g[k], v => isNum(v) ? v : undefined);
+  const points = good => (v, k) => good(k) && isNum(v) ? intIn(v, -999, 999) : undefined;
+  out.rel = fixMap(g.rel, points(k => has(NPCS, k))); out.lean = fixMap(g.lean, points(k => ['team', 'self', 'power', 'solo'].includes(k)));
   for (const k of ['cnt', 'talk']) out[k] = fixCounts(g[k]);
   out.got = fixMarks(g.got, ITEMS); out.scan = fixMarks(g.scan, MONSTERS); out.paid = fixMarks(g.paid, PAYDAYS);
   out.ach = fixAch(g.ach); out.dex = fixDex(g.dex);
@@ -154,7 +155,15 @@ function normalizeClear(raw) {
   return { ends, n: Math.max(intIn(c.n, 0, BIG), Object.keys(ends).length), ach: fixAch(c.ach), got: fixMarks(c.got, ITEMS), dex: fixDex(c.dex), scan: fixMarks(c.scan, MONSTERS), outfits: fixOutfits(c.outfits), title: fixTitle(c.title),
     col: fixList(c.col, k => isGear(k, 'col')), gear: fixList(c.gear, k => ['weapon', 'armor', 'acc'].some(t => isGear(k, t))) };
 }
-// 匯入的通關紀錄會取代原本的，所以欄位型別不對就整份不用
+// 合併兩份通關紀錄：有過的都留著，次數取大的；稱號與成就日期以通關次數多的那份為準，一樣多就用 a
+function mergeClear(a, b) {
+  const [lo, hi] = b.n > a.n ? [a, b] : [b, a], out = { n: hi.n, title: hi.title || lo.title };
+  for (const k of ['ends', 'ach', 'got', 'scan']) out[k] = { ...lo[k], ...hi[k] };
+  for (const k of ['outfits', 'col', 'gear']) out[k] = [...lo[k], ...hi[k]];
+  out.dex = fixMap({ ...lo.dex, ...hi.dex }, (_, k) => ({ kills: Math.max(lo.dex[k]?.kills || 0, hi.dex[k]?.kills || 0) }));
+  return normalizeClear(out); // 去掉重複
+}
+// 匯入的通關紀錄欄位型別不對就整份不用
 const clearComplete = c => isObj(c) && ['ends', 'ach', 'got', 'dex', 'scan'].every(k => isObj(c[k])) && ['outfits', 'col', 'gear'].every(k => Array.isArray(c[k]));
 const storageOk = () => { try { localStorage.setItem('rookie_dragon_test', '1'); localStorage.removeItem('rookie_dragon_test'); return true; } catch (e) { return false; } };
 const SAVE_TAG = 'rookie-vs-dragon'; // 改名前的代號，不可更改，否則舊存檔讀不到

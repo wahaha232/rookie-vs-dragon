@@ -58,8 +58,7 @@ function logError(e) { // 同一個錯誤只記錄一次；第一次出現回傳
 }
 async function recover(e) { // 標題或選單出錯：說明原因後讓玩家繼續
   logError(e); cleanUp();
-  await tell('（程式發生例外：' + (e && e.message || e) + '）');
-  busy = false;
+  try { await tell('（程式發生例外：' + (e && e.message || e) + '）'); } finally { busy = false; }
 }
 function onStray(ev) { // 沒有人處理的錯誤與 Promise rejection
   ev.preventDefault();

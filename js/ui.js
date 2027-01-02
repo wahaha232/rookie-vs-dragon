@@ -5,9 +5,10 @@ function addUI(w) { UI.push(w); return () => { const i = UI.indexOf(w); if (i >=
 const panel = draw => addUI({ draw });
 
 let skipWait = null, paused = false;
+let waitGen = 0; // cleanUp() 會加 1：之前開始的等待全部作廢，中止的戰鬥或劇情才不會過一會兒又往下跑
 function wait(ms, skippable) {
   return new Promise(res => {
-    const done = () => { clearTimeout(t); if (skipWait === done) skipWait = null; res(); };
+    const gen = waitGen, done = () => { clearTimeout(t); if (skipWait === done) skipWait = null; if (gen === waitGen) res(); };
     const t = setTimeout(function end() { if (paused) setTimeout(end, 100); else done(); }, ms);
     if (skippable) skipWait = done;
   });
@@ -18,6 +19,7 @@ async function fade(v) { FX.target = v; await wait(280); FX.fade = v; }
 
 // 清單選單；回傳索引，取消回傳 -1。項目 { t 文字, r 右側文字, off 不可選 }
 function list({ x, y, w, rows = 8, items, idx = 0, cancel = true, title, onMove }) {
+  if (!items.length) return Promise.resolve(-1); // 沒有東西可選，等於取消
   return new Promise(res => {
     let i = Math.min(idx, items.length - 1), top = 0;
     const n = Math.min(rows, items.length), h = n * 22 + 20 + (title ? 22 : 0);

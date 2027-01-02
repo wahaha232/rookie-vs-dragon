@@ -89,6 +89,22 @@ const T = {
       }
     } finally { CFG.lang = old; trCache.clear(); }
   },
+  匯入的信任度與傾向要合理() {
+    fresh(); G.rel = { qa: 5, boss: -2, senior: 1e300, nobody: 9 }; G.lean = { team: 7, self: -1e300, hacker: 3, solo: 'x' }; const g = fixSave(JSON.parse(JSON.stringify(G)));
+    assert.deepEqual({ ...g.rel }, { qa: 5, boss: -2, senior: 999 }); assert.deepEqual({ ...g.lean }, { team: 7, self: -999 });
+  },
+  通關紀錄合併不會遺失() {
+    const a = normalizeClear({ n: 1, ends: { A: 1 }, ach: { dragon: { ch: 7, date: '舊' } }, got: { kb1: 1 }, dex: { bug: { kills: 9 } }, scan: { bug: 1 }, title: 'dragon', gear: ['kb1'], outfits: [], col: [] });
+    const b = normalizeClear({ n: 2, ends: { B: 1, C: 1 }, ach: { firstbug: { ch: 1, date: '新' } }, got: { kb2: 1 }, dex: { bug: { kills: 3 }, memo: { kills: 2 } }, scan: { memo: 1 }, title: null, gear: ['kb2', 'kb1'], outfits: [], col: ['medal'] });
+    for (const c of [mergeClear(a, b), mergeClear(b, a)]) {
+      assert.equal(c.n, 3, '三種結局至少通關三次'); assert.equal(Object.keys(c.ends).sort().join(), 'A,B,C'); assert.equal(Object.keys(c.ach).sort().join(), 'dragon,firstbug'); assert.equal(Object.keys(c.got).sort().join(), 'kb1,kb2');
+      assert.equal(c.dex.bug.kills, 9); assert.equal(c.dex.memo.kills, 2); assert.equal(Object.keys(c.scan).length, 2); assert.equal(c.title, 'dragon'); assert.equal([...c.gear].sort().join(), 'kb1,kb2'); assert.equal(c.col.join(), 'medal');
+    }
+  },
+  async 防禦從回合一開始就有效() {
+    fresh(); const say0 = bmsg, act0 = foeAct; bmsg = async () => {}; let seen = null;
+    try { B = { party: [allyUnit(G.party[0])], foes: [foeUnit('bug', 'b')], pops: [], fx: [] }; B.party[0].o = 1; B.foes[0].o = 99; foeAct = async () => { seen = B.party[0].guard; }; await playRound([{ u: B.party[0], type: 'guard' }]); assert.equal(seen, true, '敵人先動也擋得到'); } finally { bmsg = say0; foeAct = act0; B = null; }
+  },
   內心話只有一層括號() { assert.equal(thought('要走嗎？'), '（要走嗎？）'); assert.equal(thought('（要走嗎？）'), '（要走嗎？）'); assert.equal(thought('(Leave?)'), '(Leave?)'); assert.equal(thought('（嘆氣）走吧。'), '（（嘆氣）走吧。）'); },
   讀檔先停在最新存檔() { assert.equal(newest([null, null, null, null]), 0); assert.equal(newest([null, { date: '2027/01/01 10:00' }, { date: '2026/12/31 23:59' }, { date: '2027/01/01 10:00' }]), 3); assert.equal(newest([{ date: '2027/01/02 00:00' }, null, null, { date: '2027/01/01 10:00' }]), 0); },
   儲存被擋時不假裝成功() { const old = localStorage.setItem, oe = console.error; console.error = () => {}; localStorage.setItem = () => { throw Error('quota'); }; assert.equal(saveGame(0), false); assert.equal(storageOk(), false); localStorage.setItem = old; console.error = oe; assert(storageOk()); },
